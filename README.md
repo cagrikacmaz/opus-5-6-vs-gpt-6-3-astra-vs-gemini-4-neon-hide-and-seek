@@ -135,5 +135,3 @@ Then open `http://localhost:8801/`. Events are written to `logs/events-8801.json
 | `serve.js`, `strip-three.js` | The log server and the script that makes the referee copies |
 
 Support the next experiment: [buymeacoffee.com/cagrikacmaz](https://buymeacoffee.com/cagrikacmaz)
-
-Disclosure: my agency participates in the partner programs of both Anthropic and OpenAI.
