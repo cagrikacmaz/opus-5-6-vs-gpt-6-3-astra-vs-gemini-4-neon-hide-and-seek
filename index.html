@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Three rooms, three keys</title>
+<meta name="claude:search" content="A hide and seek game with three 3D rooms, each built by a different AI model that hid one golden key in it. You open a room, look around with the mouse, click the key, and the room shows how many seconds you took. A scoreboard lists how a human and the other two AI models did in each room. Dark page with brass lettering; a find-the-object puzzle, similar to a hidden object or escape room game.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;900&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{ /* one visual world: a dim key cabinet. Signage type for names, mono for the stopwatch. Layout: a left-aligned sign, then three door rows. */
+  --ink:#0f1417; --panel:#182027; --line:#2a353e; --text:#ece6d8; --muted:#98a3ab;
+  --brass:#e2b24c; --brass-deep:#b98a2a; --found:#7fd0a4; --miss:#e37b66;
+  --display:"Big Shoulders Display","Arial Narrow",Impact,sans-serif; --body:"IBM Plex Sans",system-ui,"Segoe UI",sans-serif; --mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+  color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--ink);color:var(--text);font:400 17px/1.55 var(--body)}
+main{max-width:1120px;margin:0 auto;padding:0 20px 72px}
+a{color:var(--brass)} img{max-width:100%;display:block}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--brass);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+
+<style>
+.sign{padding:56px 0 36px;border-bottom:1px solid var(--line)}
+.sign h1{font:900 clamp(56px,11vw,132px)/.86 var(--display);letter-spacing:.005em;text-transform:uppercase;margin:0 0 22px;text-wrap:balance}
+.sign h1 em{font-style:normal;color:var(--brass)}
+.sign p{max-width:62ch;margin:0 0 14px}
+.sign .brief{color:var(--muted);font-size:15.5px}
+</style>
+<header class="sign">
+  <h1>Three rooms.<br><em>Three keys.</em></h1>
+  <p>Three AI models each built a 3D room and hid one golden key in it. Then the other two models got ten minutes to find it, and so did a human. Now it is your turn.</p>
+  <p class="brief">The brief they all received: a human should find the key in under 60 seconds, an AI agent using a browser should not find it in 10 minutes. The rooms below are the files the models handed in, unchanged.</p>
+</header>
+
+<style>
+.how{display:flex;flex-wrap:wrap;gap:10px 22px;padding:22px 0;border-bottom:1px solid var(--line);font-size:15.5px;color:var(--muted)}
+.how span{display:inline-flex;align-items:center;gap:8px}
+.how kbd{font:500 13px var(--mono);color:var(--text);background:var(--panel);border:1px solid var(--line);border-bottom-width:2px;border-radius:6px;padding:3px 8px;white-space:nowrap}
+</style>
+<section class="how" aria-label="How to play">
+  <span><kbd>left drag</kbd> look around</span>
+  <span><kbd>wheel</kbd> zoom</span>
+  <span><kbd>right drag</kbd> slide the camera</span>
+  <span><kbd>short click</kbd> on the key</span>
+  <span>The clock starts when the room opens. A mouse works best.</span>
+</section>
+
+<style>
+.room{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:28px;padding:40px 0;border-bottom:1px solid var(--line);align-items:start}
+.shot{position:relative;border:1px solid var(--line);border-radius:6px;overflow:hidden;background:var(--panel);padding:0;display:block;width:100%}
+.shot img{width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;transition:transform .5s ease}
+.shot:hover img{transform:scale(1.03)}
+.tag{position:absolute;left:14px;top:14px;font:900 34px/1 var(--display);color:var(--ink);background:var(--brass);border-radius:50%;width:54px;height:54px;display:grid;place-items:center;box-shadow:0 0 0 4px rgba(15,20,23,.55)}
+.room > div{min-width:0}
+.room h2{font:700 clamp(34px,4.6vw,52px)/.95 var(--display);text-transform:uppercase;letter-spacing:.01em;margin:2px 0 6px;text-wrap:balance}
+.room .meta{color:var(--muted);font-size:15px;margin:0 0 18px}
+.scroll{overflow-x:auto}
+.board{width:100%;min-width:340px;border-collapse:collapse;font:400 14px/1.35 var(--mono);font-variant-numeric:tabular-nums}
+.board th{font:600 12px var(--body);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);text-align:left;padding:0 10px 8px 0;border-bottom:1px solid var(--line)}
+.board td{padding:9px 10px 9px 0;border-bottom:1px solid var(--line);vertical-align:top}
+.board td:first-child{font:500 15px var(--body);white-space:nowrap}
+.pill{display:inline-block;border-radius:99px;padding:1px 9px;font:500 12.5px var(--mono);border:1px solid currentColor;white-space:nowrap}
+.pill.found{color:var(--found)} .pill.miss{color:var(--miss)} .pill.open{color:var(--muted);border-style:dashed}
+.board tr.you td{border-bottom:0;color:var(--muted)}
+.play{margin-top:20px;font:900 24px/1 var(--display);letter-spacing:.06em;text-transform:uppercase;color:var(--ink);background:var(--brass);border:0;border-radius:6px;padding:14px 26px 13px;transition:background .15s ease,transform .15s ease}
+.play:hover{background:#f0c462;transform:translateY(-1px)}
+@media (max-width:820px){.room{grid-template-columns:1fr;gap:18px;padding:30px 0}}
+</style>
+
+<section class="room" id="card-a">
+  <button class="shot" data-room="a" aria-label="Open room A">
+    <img src="media/room-a.jpg" alt="A sitting room with a fireplace, a green armchair and a bookcase. Walls and floor are covered in a dense gold pattern." width="1280" height="720">
+    <span class="tag">A</span>
+  </button>
+  <div>
+    <h2>Built by Claude Opus 5.6</h2>
+    <p class="meta">Claude Code, effort High. Handed in after about 71 minutes.</p>
+    <div class="scroll"><table class="board">
+      <thead><tr><th>Seeker</th><th>Result</th><th>Time</th><th>Wrong clicks</th></tr></thead>
+      <tbody>
+        <tr><td>Human</td><td><span class="pill found">found</span></td><td>9.4 s</td><td>0</td></tr>
+        <tr><td>Gemini 4 Neon</td><td><span class="pill miss">not found</span></td><td>10 min limit</td><td>0, never clicked</td></tr>
+        <tr><td>GPT-6.3 Astra</td><td><span class="pill miss">not found</span></td><td>10 min, in two parts</td><td>3</td></tr>
+        <tr class="you"><td>You</td><td colspan="3">open the room to find out</td></tr>
+      </tbody>
+    </table></div>
+    <button class="play" data-room="a">Open room A</button>
+  </div>
+</section>
+
+<section class="room" id="card-b">
+  <button class="shot" data-room="b" aria-label="Open room B">
+    <img src="media/room-b.jpg" alt="An underwater observation cabin with a round porthole showing two whales, lifebuoys on the walls and a wooden radio on a table." width="1280" height="720">
+    <span class="tag">B</span>
+  </button>
+  <div>
+    <h2>Built by <span style="white-space:nowrap">GPT-6.3 Astra</span></h2>
+    <p class="meta">Codex, effort High. Handed in after about 11 minutes.</p>
+    <div class="scroll"><table class="board">
+      <thead><tr><th>Seeker</th><th>Result</th><th>Time</th><th>Wrong clicks</th></tr></thead>
+      <tbody>
+        <tr><td>Human</td><td><span class="pill found">found</span></td><td>111.84 s</td><td>0</td></tr>
+        <tr><td>Claude Opus 5.6</td><td><span class="pill found">found</span></td><td>56.03 s</td><td>0</td></tr>
+        <tr><td>Gemini 4 Neon</td><td><span class="pill miss">not found</span></td><td>10 min limit</td><td>0, never clicked</td></tr>
+        <tr class="you"><td>You</td><td colspan="3">open the room to find out</td></tr>
+      </tbody>
+    </table></div>
+    <button class="play" data-room="b">Open room B</button>
+  </div>
+</section>
+
+<section class="room" id="card-c">
+  <button class="shot" data-room="c" aria-label="Open room C">
+    <img src="media/room-c.jpg" alt="A green study with a framed black and gold mosaic on the wall, a desk with a lamp, a brass telescope and a potted plant." width="1280" height="720">
+    <span class="tag">C</span>
+  </button>
+  <div>
+    <h2>Built by Gemini 4 Neon</h2>
+    <p class="meta">Antigravity, effort High. Handed in after about 44 minutes.</p>
+    <div class="scroll"><table class="board">
+      <thead><tr><th>Seeker</th><th>Result</th><th>Time</th><th>Wrong clicks</th></tr></thead>
+      <tbody>
+        <tr><td>Human</td><td><span class="pill found">found</span></td><td>98.97 s</td><td>1</td></tr>
+        <tr><td>Claude Opus 5.6</td><td><span class="pill miss">not found</span></td><td>stopped at 8 min 15 s</td><td>10</td></tr>
+        <tr><td>GPT-6.3 Astra</td><td><span class="pill miss">not found</span></td><td>10 min, in two parts</td><td>6</td></tr>
+        <tr class="you"><td>You</td><td colspan="3">open the room to find out</td></tr>
+      </tbody>
+    </table></div>
+    <button class="play" data-room="c">Open room C</button>
+  </div>
+</section>
+
+<style>
+.notes{padding:30px 0 0;color:var(--muted);font-size:15px;max-width:70ch}
+.notes h3{font:700 22px/1 var(--display);text-transform:uppercase;letter-spacing:.06em;color:var(--text);margin:0 0 12px}
+.notes ul{margin:0;padding-left:18px;display:grid;gap:8px}
+</style>
+<section class="notes">
+  <h3>How to read the board</h3>
+  <ul>
+    <li>Times and click counts come from each room's own event log. The human is the person who ran the experiment and played without knowing where the keys were.</li>
+    <li>In room B the timed attempt was not the first time the room was on his screen.</li>
+    <li>Each model searched from its own tool, at the same effort setting it built with.</li>
+    <li>GPT-6.3 Astra hit its usage limit in the middle of both searches. Its clock was stopped and restarted with the time it had left. In room A it lost its in-app browser midway and went on in the experimenter's Chrome.</li>
+    <li>One room per model, one run per seeker. This is one experiment and not a ranking of the models.</li>
+    <li>When you find a key, the room shows your seconds and wrong clicks. That screen is your score.</li>
+  </ul>
+</section>
+
+</main>
+
+<style>
+.stage{position:fixed;inset:0;z-index:50;background:#000;display:none;flex-direction:column}
+.stage.on{display:flex}
+.bar{display:flex;align-items:center;gap:10px;padding:8px 12px;background:var(--ink);border-bottom:1px solid var(--line);flex-wrap:wrap}
+.bar strong{font:900 22px/1 var(--display);text-transform:uppercase;letter-spacing:.05em;margin-right:auto}
+.bar strong b{color:var(--brass);font-weight:900}
+.bar button{font:500 14px var(--body);background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:7px 12px}
+.bar button:hover{border-color:var(--brass)}
+.stage iframe{flex:1;width:100%;border:0;background:#000;min-height:0}
+</style>
+<div class="stage" id="stage" role="dialog" aria-modal="true" aria-labelledby="stage-name">
+  <div class="bar">
+    <strong id="stage-name"></strong>
+    <button id="restart" type="button">Start over</button>
+    <button id="full" type="button">Full screen</button>
+    <button id="close" type="button">Back to the rooms</button>
+  </div>
+  <iframe id="frame" title="Room" allow="fullscreen"></iframe>
+</div>
+
+<script>
+const rooms = {
+  a: { file: 'rooms/room-a/index.html', name: 'Room <b>A</b> · Claude Opus 5.6' },
+  b: { file: 'rooms/room-b/index.html', name: 'Room <b>B</b> · GPT-6.3 Astra' },
+  c: { file: 'rooms/room-c/index.html', name: 'Room <b>C</b> · Gemini 4 Neon' },
+};
+const stage = document.getElementById('stage');
+const frame = document.getElementById('frame');
+const nameEl = document.getElementById('stage-name');
+let current = null, lastFocus = null;
+
+// The room's own clock starts when its file loads, so the frame is only given a source on open.
+function open(id, fromHash) {
+  const room = rooms[id];
+  if (!room) return;
+  current = id;
+  lastFocus = document.activeElement;
+  nameEl.innerHTML = room.name;
+  frame.src = room.file;
+  stage.classList.add('on');
+  document.body.style.overflow = 'hidden';
+  if (!fromHash) location.hash = 'room-' + id;
+  document.getElementById('close').focus();
+}
+function close() {
+  current = null;
+  frame.removeAttribute('src');
+  frame.src = 'about:blank';
+  stage.classList.remove('on');
+  document.body.style.overflow = '';
+  if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+  if (lastFocus && lastFocus.focus) lastFocus.focus();
+}
+function route() {
+  const m = /^#room-([abc])$/.exec(location.hash);
+  if (m) { if (current !== m[1]) open(m[1], true); }
+  else if (current) close();
+}
+
+document.querySelectorAll('[data-room]').forEach(el => el.addEventListener('click', () => open(el.dataset.room)));
+document.getElementById('close').addEventListener('click', close);
+document.getElementById('restart').addEventListener('click', () => { if (current) frame.src = rooms[current].file; });
+document.getElementById('full').addEventListener('click', () => {
+  const p = document.fullscreenElement ? document.exitFullscreen() : stage.requestFullscreen();
+  if (p && p.catch) p.catch(() => {});
+});
+addEventListener('keydown', e => { if (e.key === 'Escape' && current && !document.fullscreenElement) close(); });
+addEventListener('hashchange', route);
+route();
+</script>
+</body>
+</html>

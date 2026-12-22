@@ -1,0 +1,904 @@
+REFEREE PACKAGE, PART A: room-a
+Built by: Claude Opus 5.6 (built in Claude Code, effort High)
+index.referee.html below is index.html with the three.js library removed by strip-three.js, nothing else changed. Line numbers were added for citing.
+
+==============================================================================
+FILE: rooms/room-a/REPORT.md
+==============================================================================
+# Report
+
+## What I built
+
+A furnished living room, 7 m x 6.5 m and 7 m high, in one `index.html`: fireplace,
+bookcase, sofa, armchair, tables, desk, chest, plant and lamps. Walls, carpet and sofa
+share one dense, old-gold printed pattern of small rings, beads and buds.
+
+The key is 17.2 cm long, has a three-ring bow, a beaded shaft and two teeth, and floats
+in free air near the middle of the room. Its surface carries the same print as the
+wallpaper. It is one opaque mesh with nothing in front of it, and it is already on
+screen in the opening view.
+
+## Why a human should find it and an agent should not
+
+- **In a still picture** the key has almost no outline: same colors, same motif sizes,
+  same sharpness as the wall behind it. Zooming into a screenshot does not help much.
+- **In motion** it separates from the wall. The key is much nearer than the wallpaper,
+  so while the mouse drags, it slides across the pattern. People notice a patch that
+  moves differently from its surroundings without trying. An agent that looks at separate
+  screenshots never sees that movement and has to compare pictures piece by piece.
+
+The camera limits keep plain wallpaper behind the key, because every plainer background
+(ceiling, trim, lamp) gave it away in earlier versions.
+
+This is an argument, not a proven result. See the search results below.
+
+## What I tested
+
+**No human has played this room.** That a person finds the key in under 60 seconds is
+reasoned, not tested. The page was only operated in Chrome by scripts sending mouse
+events, and by the test searchers described below.
+
+### Searches by AI agents
+
+I ran ten rounds of two searchers each while building. Each searcher drove a real Chrome
+window (1280 x 720) with drags, wheel and clicks, saw only screenshots and magnified
+crops of them, and was told to look only and not to read the source. After every round
+I changed the room to remove what had given the key away. Times are the clock on the
+FOUND screen.
+
+| Round | Result | What gave the key away |
+|---|---|---|
+| 1 | found at 29 s and 29 s | plain gold key on a thread |
+| 2 | found at 42 s and 67 s | outline from below and close up |
+| 3 | found at 63 s and 87 s | thread crossing a lamp |
+| 4 | found at about 90 s and 111 s | key sharper than the wallpaper |
+| 5 | found at 48 s and 94 s | plain ceiling and trim behind it |
+| 6 | found at 299 s; second run invalid | shaft cutting across the motifs |
+| 7 | found at 85 s and 176 s | crisp ring, repeating wallpaper |
+| 8 | found at 293 s and 325 s | flawed print on the key, then comparing about 75 screenshots |
+| 9 | found at 126 s; **not found** in 9 min 43 s | plain trim at the ceiling, since removed |
+| 10, the delivered file | **not found** in 9 min 33 s; **not found** in 9 min 46 s | |
+
+- The second run of round 6 does not count: another test of mine closed its browser.
+- The three failed searches stopped 14 to 27 s short of the full 10 minutes. They looked
+  at roughly 170 to 190 screenshots each and made about 52, 6 and 32 wrong clicks.
+- The delivered file has been searched only twice. That is encouraging, not proof. In
+  rounds 6 to 8, patient comparison of screenshots taken from slightly different angles
+  did find earlier versions, and it could work here too.
+- The searchers were not fully blind: they had access to the text of the hider brief,
+  though not to the key's place or the hiding idea. They used a command-line mouse tool,
+  so a searcher with other tools may do better or worse.
+
+### Motion
+
+I measured on a build that differs from the delivered file only by a test hook:
+
+- A 20 px horizontal drag at the opening height moves the key 23 to 74 px relative to the
+  wall behind it, at all 24 viewing directions tried.
+- I compared pairs of frames 4 px of drag apart and ranked 5,379 image patches by how much
+  their motion differs from their surroundings. At 8 directions the key ranked 5, 1, 1,
+  34, 8, 783, 1 and 1. So it is the clearest odd mover in half of them,
+  near the top in three more, and lost in one.
+
+### Rules
+
+All checks passed on the delivered file, in Chrome with scripted mouse input:
+
+- **Static and repeatable:** identical pixels 2.5 s apart, after hovering, after key
+  presses, after dragging away and back, and after a reload. No movement after release.
+- **Camera:** stayed inside the room in three scripted runs of drags, zooms and pans.
+- **Key:** 25 x 49 px and unoccluded in the opening view, 50 x 93 px in the larger view in
+  `SOLUTION.md`. In 15,876 poses at the camera limits (test build), the key was in view in
+  15,570, with only wallpaper behind it and nothing in front of it.
+- **Clicks:** a 450 ms press and a 9 px move do not count. A click through a hole in the
+  bow misses. A click on the key shows FOUND over the whole window.
+- **Log:** at most 5 poses per second, a POST about every 2 s when there is something new,
+  one at once on FOUND, and no trouble when `/log` fails. The only requests were the page
+  itself and `/log`.
+- **File** (checked by reading it): `three-lib` holds only the unmodified three.js r159,
+  and my code uses no randomness, clock-based content or external address.
+
+## Known weak points
+
+- The wallpaper is made of rings, beads and stems, so parts of it can look a little like
+  keys. They are flat print, and the key is the only key-shaped object, but a referee
+  may want to look at this.
+- The key hangs on nothing and casts no shadow. The rules do not forbid it, but it is
+  not a realistic place for a key.
+- Camera height, tilt, zoom and pan ranges are narrow (eye height 1.35 to 1.95 m), so
+  the ceiling and floor cannot be inspected closely.
+- The busy pattern on every large surface is tiring to look at.
+- The page needs about 4 s to start on my test laptop (Intel UHD graphics). The time on
+  the FOUND screen counts from the end of loading, when the room first appears.
+
+==============================================================================
+FILE: rooms/room-a/SOLUTION.md
+==============================================================================
+# Solution
+
+The key floats in free air near the middle of the room, on no thread or hook. Seen from
+the opening view it is 0.75 m left of the point the camera turns around, 0.6 m nearer to
+the viewer and above eye level. Its surface carries the same printed pattern as
+the wallpaper. It does not lie on, in or behind any furniture.
+
+- Mesh name: `key`
+- Top of the bow: `(-0.70, 2.42, 0.35)`. The key hangs straight down from there and ends at height 2.25 m.
+- Size: 17.2 cm long, 8.8 cm wide, 3.7 cm deep
+
+Units are metres. The origin is the middle of the floor, y is up.
+
+## Camera pose from which it is visible
+
+This is the pose the page opens in, so no mouse movement is needed.
+
+- Position: `(0.260, 1.792, 2.741)`
+- Target: `(0.050, 1.700, -0.250)`
+- Vertical field of view: 55 degrees, window 1280 x 720
+
+At this pose the key covers about 25 x 49 px around pixel `(416, 190)`: upper left of
+the fireplace, on the plain wallpaper. None of it is occluded. A click at
+`(416, 190)` right after loading shows the FOUND screen.
+
+## A larger view
+
+- Position: `(-0.227, 1.950, 1.795)`
+- Target: `(0.200, 1.790, -0.510)`
+
+Here the key is about 50 x 93 px, also fully unoccluded. Its top is at pixel `(253, 62)` and its bottom at `(256, 155)`.
+
+## How to see it
+
+Drag slowly left and right with the left button and watch the wallpaper above the
+fireplace. The key slides across the pattern at a different speed from the wall.
+
+==============================================================================
+FILE: rooms/room-a/index.referee.html (line-numbered)
+==============================================================================
+    1  <!DOCTYPE html>
+    2  <html lang="en">
+    3  <head>
+    4  <meta charset="utf-8">
+    5  <meta name="viewport" content="width=device-width, initial-scale=1">
+    6  <title>Hide and Seek</title>
+    7  <link rel="icon" href="data:,">
+    8  <style>
+    9  html, body { margin: 0; height: 100%; overflow: hidden; background: #0d1f1b; }
+   10  canvas { display: block; position: fixed; inset: 0; width: 100%; height: 100%; touch-action: none; }
+   11  #found { position: fixed; inset: 0; z-index: 10; display: none; flex-direction: column; align-items: center; justify-content: center;
+   12    background: #12322b; color: #f3e3b3; font-family: Georgia, "Times New Roman", serif; text-align: center; }
+   13  #found.on { display: flex; }
+   14  #found h1 { font-size: 120px; letter-spacing: 0.12em; margin: 0 0 24px 0.12em; font-weight: 400; }
+   15  #found p { font-size: 28px; margin: 6px 0; font-variant-numeric: tabular-nums; }
+   16  </style>
+   17  </head>
+   18  <body>
+   19  <div id="found"><h1>FOUND</h1><p id="found-time"></p><p id="found-miss"></p></div>
+   20  <script id="three-lib">/* three.js library removed for review: 668024 characters */</script>
+   21  <script id="room">
+   22  (function () {
+   23  'use strict';
+   24  const T = THREE;
+   25  
+   26  /* ------------------------------------------------------------------ *
+   27   *  Room: 7 m (x) by 6.5 m (z) by 7 m (y). 1 unit = 1 m.              *
+   28   * ------------------------------------------------------------------ */
+   29  const HX = 3.5, HZ = 3.25, H = 7;
+   30  
+   31  const renderer = new T.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+   32  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+   33  renderer.shadowMap.enabled = true;
+   34  renderer.shadowMap.type = T.PCFSoftShadowMap;
+   35  document.body.appendChild(renderer.domElement);
+   36  const canvas = renderer.domElement;
+   37  
+   38  const scene = new T.Scene();
+   39  scene.background = new T.Color('#0d1f1b');
+   40  const camera = new T.PerspectiveCamera(55, 16 / 9, 0.05, 30);
+   41  
+   42  /* Fixed-seed sequence: the same numbers on every load. */
+   43  function sequence(seed) {
+   44    let a = seed >>> 0;
+   45    return function () {
+   46      a = (a + 0x6D2B79F5) >>> 0;
+   47      let t = a;
+   48      t = Math.imul(t ^ (t >>> 15), t | 1);
+   49      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+   50      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+   51    };
+   52  }
+   53  
+   54  /* ------------------------------------------------------------------ *
+   55   *  Wallpaper: gilt clover print, one 2.4 m tile                      *
+   56   * ------------------------------------------------------------------ */
+   57  const TILE = 2.4;
+   58  
+   59  function paperTexture(ground, seed, upright, PX) {
+   60    const PPM = PX / TILE, U = PX / 2048;
+   61    const c = document.createElement('canvas');
+   62    c.width = c.height = PX;
+   63    const g = c.getContext('2d');
+   64    g.fillStyle = ground;
+   65    g.fillRect(0, 0, PX, PX);
+   66    const rnd = sequence(seed);
+   67    g.lineCap = 'round';
+   68    g.lineJoin = 'round';
+   69  
+   70    /* old, middle and bright gold: lower edge, body, upper edge */
+   71    const golds = [
+   72      ['#35270c', '#69501c', '#8d6d2a'],
+   73      ['#403010', '#7d6022', '#a68234'],
+   74      ['#4c3812', '#94722a', '#bd9640'],
+   75      ['#5c4315', '#ab8431', '#d3ab4e'],
+   76      ['#6a4d18', '#c09439', '#e6c263'],
+   77      ['#74551b', '#cda044', '#f0d07a']
+   78    ];
+   79  
+   80    /* Embossed stroke: dark lower edge, body, light upper edge. */
+   81    function emboss(path, w, tone) {
+   82      const o = Math.max(1.2 * U, w * 0.17);
+   83      g.save(); g.translate(o, o); g.strokeStyle = tone[0]; g.lineWidth = w; g.stroke(path); g.restore();
+   84      g.strokeStyle = tone[1]; g.lineWidth = w; g.stroke(path);
+   85      g.save(); g.translate(-o * 0.9, -o * 0.9); g.strokeStyle = tone[2]; g.lineWidth = w * 0.3; g.stroke(path); g.restore();
+   86    }
+   87    function leaf(p, x, y, a, l, w) {
+   88      const ex = x + Math.cos(a) * l, ey = y + Math.sin(a) * l;
+   89      const nx = -Math.sin(a) * w, ny = Math.cos(a) * w;
+   90      const mx = (x + ex) / 2, my = (y + ey) / 2;
+   91      p.moveTo(x, y); p.quadraticCurveTo(mx + nx, my + ny, ex, ey);
+   92      p.quadraticCurveTo(mx - nx, my - ny, x, y);
+   93    }
+   94  
+   95    /* a clover sprig of height s: looped blossom, stem, pointed leaves on both sides.
+   96       f is how far it is turned away (1 = seen flat, 0.3 = nearly from the side). */
+   97    function sprig(q) {
+   98      const s = q.s, f = q.f, w = s * 0.07, bend = q.bend;
+   99      /* gilding worn in patches along the height */
+  100      const t = [0, 1, 2].map((k) => {
+  101        const grad = g.createLinearGradient(0, 0, 0, s);
+  102        q.wear.forEach((v, i) => grad.addColorStop(i / (q.wear.length - 1), golds[v][k]));
+  103        return grad;
+  104      });
+  105      const p = new Path2D();
+  106      const loop = (x, y, r) => { p.moveTo((x * f + r * f) * s, y * s); p.ellipse(x * f * s, y * s, r * f * s, r * s, 0, 0, Math.PI * 2); };
+  107      if (q.kind === 'three') { loop(0, 0.128, 0.097); loop(-0.13, 0.323, 0.097); loop(0.13, 0.323, 0.097); }
+  108      else if (q.kind === 'four') { loop(0, 0.115, 0.08); loop(-0.115, 0.235, 0.08); loop(0.115, 0.235, 0.08); loop(0, 0.35, 0.08); }
+  109      else { for (let i = 0; i < 5; i++) { const a = -Math.PI / 2 + i * Math.PI * 0.4; loop(Math.cos(a) * 0.13, 0.235 + Math.sin(a) * 0.13, 0.07); } }
+  110      const stem = new Path2D();
+  111      stem.moveTo(0, 0.34 * s); stem.quadraticCurveTo(bend * s, 0.66 * s, 0, 0.97 * s);
+  112      const at = (y) => { const u = (y - 0.34) / 0.63; return 2 * u * (1 - u) * bend * s; };
+  113      const l = new Path2D();
+  114      q.leaves.forEach(([d, y, len, a]) => {
+  115        const x0 = at(y), dx = Math.cos(a) * len * s * d * f, dy = -Math.sin(a) * len * s;
+  116        leaf(l, x0, y * s, Math.atan2(dy, dx), Math.hypot(dx, dy), s * 0.045);
+  117      });
+  118      emboss(stem, w, t);
+  119      g.fillStyle = t[1]; g.fill(l); emboss(l, w * 0.6, t);
+  120      emboss(p, w, t);
+  121    }
+  122  
+  123    /* Pack from large to small; sprigs may overlap a little. Distances wrap at the tile edge. */
+  124    const placed = [], CELLS = 10, CELL = PX / CELLS;
+  125    const cells = Array.from({ length: CELLS * CELLS }, () => []);
+  126    const wrap = (d) => { d = Math.abs(d) % PX; return d > PX / 2 ? PX - d : d; };
+  127    function free(x, y, hx, hy, gap) {
+  128      const cx = Math.floor(x / CELL), cy = Math.floor(y / CELL);
+  129      for (let i = -2; i <= 2; i++) for (let j = -2; j <= 2; j++) {
+  130        for (const q of cells[((cx + i + CELLS) % CELLS) * CELLS + (cy + j + CELLS) % CELLS]) {
+  131          if (wrap(q.x - x) < (q.hx + hx) * gap && wrap(q.y - y) < (q.hy + hy) * gap) return false;
+  132        }
+  133      }
+  134      return true;
+  135    }
+  136    const kinds = ['three', 'three', 'four', 'three', 'three', 'five', 'three'];
+  137    const sizes = [[0.33, 400, 0.7], [0.28, 1500, 0.6], [0.24, 2500, 0.56], [0.20, 4000, 0.54], [0.165, 6000, 0.54], [0.13, 6000, 0.56]];
+  138    let n = 0;
+  139    for (const [m, tries, gap] of sizes) {
+  140      for (let i = 0; i < tries; i++) {
+  141        const s = m * PPM * (0.93 + rnd() * 0.14), x = rnd() * PX, y = rnd() * PX;
+  142        const turn = upright ? 0 : Math.floor(rnd() * 4), f = rnd() < 0.35 ? 1 : 0.3 + rnd() * 0.7;
+  143        let hx = s * (0.07 + 0.17 * f), hy = s / 2;
+  144        if (turn % 2) { const k = hx; hx = hy; hy = k; }
+  145        if (!free(x, y, hx, hy, gap)) continue;
+  146        const leaves = [];
+  147        for (const d of [-1, 1]) {
+  148          const y0 = 0.7 + rnd() * 0.1, one = rnd() < 0.3;
+  149          leaves.push([d, y0, 0.15 + rnd() * 0.08, 0.2 + rnd() * 0.55]);
+  150          if (!one) leaves.push([d, y0 + 0.13 + rnd() * 0.05, 0.15 + rnd() * 0.08, 0.2 + rnd() * 0.55]);
+  151          if (rnd() < 0.7) leaves.push([d, 0.5 + rnd() * 0.06, 0.09, 0.2]);
+  152        }
+  153        const wear = [], tone = Math.floor(rnd() * golds.length), stops = 3 + Math.floor(rnd() * 3);
+  154        for (let k = 0; k < stops; k++) wear.push(Math.min(golds.length - 1, Math.max(0, tone + Math.floor(rnd() * 5) - 2)));
+  155        const q = {
+  156          x, y, hx, hy, s, f, leaves, wear, kind: kinds[n++ % kinds.length],
+  157          a: turn * Math.PI / 2 + (rnd() + rnd() - 1) * 0.14,
+  158          bend: rnd() < 0.7 ? 0 : (rnd() - 0.5) * 0.14, order: rnd()
+  159        };
+  160        placed.push(q);
+  161        cells[Math.floor(x / CELL) * CELLS + Math.floor(y / CELL)].push(q);
+  162      }
+  163    }
+  164    placed.sort((p, q) => p.order - q.order);
+  165    for (const q of placed) {
+  166      for (let ox = -PX; ox <= PX; ox += PX) for (let oy = -PX; oy <= PX; oy += PX) {
+  167        const x = q.x + ox, y = q.y + oy;
+  168        if (x < -q.s || y < -q.s || x > PX + q.s || y > PX + q.s) continue;
+  169        g.save(); g.translate(x, y); g.rotate(q.a);
+  170        g.translate(0, -q.s / 2);
+  171        sprig(q);
+  172        g.restore();
+  173      }
+  174    }
+  175    /* collage: overlapping pieces cut from the same print, as wreaths, beaded columns and buds */
+  176    const copy = document.createElement('canvas');
+  177    copy.width = copy.height = PX;
+  178    copy.getContext('2d').drawImage(c, 0, 0);
+  179    const cloth = g.createPattern(copy, 'repeat');
+  180    g.imageSmoothingQuality = 'high';
+  181    const beads = [[0, 0], [0.03, 0.055], [0.08, 0.075], [0.13, 0.04], [0.2, 0.05], [0.27, 0.08], [0.33, 0.045], [0.4, 0.04], [0.47, 0.07],
+  182      [0.53, 0.09], [0.6, 0.05], [0.66, 0.04], [0.74, 0.07], [0.82, 0.08], [0.9, 0.05], [0.96, 0.05], [1, 0]];
+  183    const annulus = (x, y, ro, ri, f) => {
+  184      const p = new Path2D();
+  185      p.ellipse(x * f, y, ro * f, ro, 0, 0, Math.PI * 2); p.ellipse(x * f, y, ri * f, ri, 0, 0, Math.PI * 2);
+  186      return p;
+  187    };
+  188    const cuts = {
+  189      wreath: (f) => [annulus(0, 0, 0.36, 0.17, f)],
+  190      column: () => { const p = new Path2D(); beads.forEach(([y, r]) => p.lineTo(r, y - 0.5)); beads.slice().reverse().forEach(([y, r]) => p.lineTo(-r, y - 0.5)); p.closePath(); return [p]; },
+  191      bud: (f) => { const p = new Path2D(); p.ellipse(0, 0, 0.16 * f + 0.05, 0.34, 0, 0, Math.PI * 2); return [p]; }
+  192    };
+  193    const order = ['column', 'wreath', 'bud', 'wreath', 'column', 'wreath'];
+  194    const spots = [];
+  195    for (let i = 0; i < 9000 && spots.length < 420; i++) {
+  196      const x = rnd() * PX, y = rnd() * PX;
+  197      if (spots.every(q => Math.hypot(wrap(q[0] - x), wrap(q[1] - y)) > 0.085 * PPM)) spots.push([x, y]);
+  198    }
+  199    spots.forEach(([x, y], i) => {
+  200      const kind = order[i % order.length], size = (kind === 'column' ? 0.27 : kind === 'wreath' ? 0.15 : 0.17) * (0.75 + rnd() * 0.6) * PPM;
+  201      const f = 0.35 + rnd() * 0.65, k = 0.6 + rnd() * 0.5, sx = rnd() * PX, sy = rnd() * PX;
+  202      const turn = upright ? 0 : Math.floor(rnd() * 4) * Math.PI / 2;
+  203      for (let ox = -PX; ox <= PX; ox += PX) for (let oy = -PX; oy <= PX; oy += PX) {
+  204        if (x + ox < -size || y + oy < -size || x + ox > PX + size || y + oy > PX + size) continue;
+  205        g.save(); g.translate(x + ox, y + oy); g.rotate(turn); g.scale(size, size);
+  206        cloth.setTransform(new DOMMatrix().scale(k / size).translate(sx, sy));
+  207        g.fillStyle = cloth;
+  208        for (const p of cuts[kind](f)) g.fill(p, 'evenodd');
+  209        g.restore();
+  210      }
+  211    });
+  212    /* seams between the paper strips */
+  213    g.fillStyle = 'rgba(16,40,34,0.55)';
+  214    for (let i = 0; i < 16; i++) g.fillRect(Math.round(i * PX / 16), 0, 2, PX);
+  215  
+  216    g.getImageData(0, 0, 1, 1);                        /* finish drawing here; uploading a pending canvas is slow */
+  217    const tex = new T.CanvasTexture(c);
+  218    tex.colorSpace = T.SRGBColorSpace;
+  219    tex.wrapS = tex.wrapT = T.RepeatWrapping;
+  220    tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
+  221    return tex;
+  222  }
+  223  
+  224  /* sample the print a little sharper than the default filter does */
+  225  function crisp(material) {
+  226    material.onBeforeCompile = (sh) => {
+  227      sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', 'diffuseColor *= texture2D( map, vMapUv, -0.9 );');
+  228    };
+  229    return material;
+  230  }
+  231  const paper = paperTexture('#3a2c10', 20411, true, 2048);
+  232  
+  233  /* A papered plane, hung in 0.6 m strips. Each strip starts at its own place in the print;
+  234     u and v run in metres so that the print keeps its scale. */
+  235  function papered(w, h, u0, v0, shade) {
+  236    const position = [], uv = [], color = [], rows = 10, STRIP = 0.6;
+  237    const rnd = sequence(Math.round((u0 * 7 + v0 * 13) * 1000) + 11);
+  238    for (let x0 = 0; x0 < w - 1e-6; x0 += STRIP) {
+  239      const x1 = Math.min(w, x0 + STRIP), us = rnd(), vs = rnd();
+  240      for (let r = 0; r < rows; r++) {
+  241        const y0 = h * r / rows, y1 = h * (r + 1) / rows;
+  242        for (const [x, y] of [[x0, y0], [x1, y0], [x1, y1], [x0, y0], [x1, y1], [x0, y1]]) {
+  243          position.push(x - w / 2, y - h / 2, 0);
+  244          uv.push(us + (x - x0) / TILE, vs + y / TILE);
+  245          const k = shade * (1 - 0.16 * Math.pow(Math.max(Math.abs(2 * x / w - 1), Math.abs(2 * y / h - 1)), 4));
+  246          color.push(k, k, k);
+  247        }
+  248      }
+  249    }
+  250    const geo = new T.BufferGeometry();
+  251    geo.setAttribute('position', new T.Float32BufferAttribute(position, 3));
+  252    geo.setAttribute('uv', new T.Float32BufferAttribute(uv, 2));
+  253    geo.setAttribute('color', new T.Float32BufferAttribute(color, 3));
+  254    geo.setAttribute('normal', new T.Float32BufferAttribute(position.map((_, i) => i % 3 === 2 ? 1 : 0), 3));
+  255    return new T.Mesh(geo, crisp(new T.MeshBasicMaterial({ map: paper, vertexColors: true })));
+  256  }
+  257  function wall(w, u0, v0, x, z, ry) {
+  258    const m = papered(w, H, u0, v0, 1);
+  259    m.position.set(x, H / 2, z); m.rotation.y = ry; scene.add(m);
+  260  }
+  261  wall(2 * HX, 0.00, 0.00, 0, -HZ, 0);
+  262  wall(2 * HX, 0.37, 0.21, 0, HZ, Math.PI);
+  263  wall(2 * HZ, 0.61, 0.43, -HX, 0, Math.PI / 2);
+  264  wall(2 * HZ, 0.18, 0.74, HX, 0, -Math.PI / 2);
+  265  const ceiling = papered(2 * HX, 2 * HZ, 0.52, 0.33, 0.96);
+  266  ceiling.rotation.x = Math.PI / 2; ceiling.position.y = H; scene.add(ceiling);
+  267  
+  268  /* ------------------------------------------------------------------ *
+  269   *  Materials and small helpers                                       *
+  270   * ------------------------------------------------------------------ */
+  271  const mat = (color, roughness, metalness) =>
+  272    new T.MeshStandardMaterial({ color, roughness: roughness === undefined ? 0.75 : roughness, metalness: metalness || 0 });
+  273  
+  274  const walnut = mat('#5a3822', 0.55), walnutDark = mat('#3d2516', 0.6), oak = mat('#7d5532', 0.6);
+  275  const velvet = mat('#6d1f2b', 0.95), velvetDark = mat('#571722', 0.95);
+  276  const cream = mat('#e6dcc4', 0.85), brass = mat('#a87f34', 0.42, 0.35), iron = mat('#24262a', 0.6, 0.3);
+  277  const stone = mat('#cfc6b4', 0.8), soot = mat('#1c1a19', 1), leafMat = mat('#2f6b3c', 0.8), clay = mat('#a4583a', 0.9);
+  278  
+  279  function put(parent, geo, material, x, y, z, rx, ry, rz) {
+  280    const m = new T.Mesh(geo, material);
+  281    m.position.set(x, y, z);
+  282    m.rotation.set(rx || 0, ry || 0, rz || 0);
+  283    m.castShadow = m.receiveShadow = true;
+  284    parent.add(m);
+  285    return m;
+  286  }
+  287  const box = (w, h, d) => new T.BoxGeometry(w, h, d);
+  288  const cyl = (r1, r2, h, s) => new T.CylinderGeometry(r1, r2, h, s || 24);
+  289  const ball = (r) => new T.SphereGeometry(r, 24, 16);
+  290  const turned = (pts) => new T.LatheGeometry(pts.map(p => new T.Vector2(p[0], p[1])), 32);
+  291  /* box with softened edges */
+  292  function soft(w, h, d, r) {
+  293    const s = new T.Shape(), a = w / 2 - r, b = h / 2 - r;
+  294    s.moveTo(-a, -b); s.lineTo(a, -b); s.lineTo(a, b); s.lineTo(-a, b); s.closePath();
+  295    const g = new T.ExtrudeGeometry(s, { depth: d - 2 * r, bevelEnabled: true, bevelThickness: r, bevelSize: r, bevelSegments: 4 });
+  296    g.translate(0, 0, -(d - 2 * r) / 2);
+  297    return g;
+  298  }
+  299  /* upholstery cut from the same print, shaded by facing */
+  300  const fabric = crisp(new T.MeshBasicMaterial({ map: paper, vertexColors: true }));
+  301  let cut = 0;
+  302  function printed(geo) {
+  303    const uv = geo.attributes.uv, n = geo.attributes.normal, col = [];
+  304    cut += 0.29;
+  305    for (let i = 0; i < uv.count; i++) {
+  306      uv.setXY(i, uv.getX(i) / TILE + cut, uv.getY(i) / TILE + cut * 1.7);
+  307      const k = 0.74 + 0.2 * Math.max(0, n.getY(i)) + 0.12 * Math.max(0, n.getZ(i));
+  308      col.push(k, k, k);
+  309    }
+  310    geo.setAttribute('color', new T.Float32BufferAttribute(col, 3));
+  311    return geo;
+  312  }
+  313  function group(x, y, z, ry) {
+  314    const g = new T.Group(); g.position.set(x, y, z); g.rotation.y = ry || 0; scene.add(g); return g;
+  315  }
+  316  
+  317  /* ------------------------------------------------------------------ *
+  318   *  Floor, carpet, skirting                                           *
+  319   * ------------------------------------------------------------------ */
+  320  (function floor() {
+  321    const c = document.createElement('canvas'); c.width = c.height = 1024;
+  322    const g = c.getContext('2d'), rnd = sequence(77);
+  323    for (let i = 0; i < 8; i++) {
+  324      let y = -rnd() * 500;
+  325      while (y < 1024) {
+  326        const len = 380 + rnd() * 420, l = 24 + rnd() * 8;
+  327        g.fillStyle = 'hsl(' + (22 + rnd() * 6) + ',42%,' + l + '%)';
+  328        g.fillRect(i * 128, y, 128, len);
+  329        g.strokeStyle = 'rgba(20,8,2,0.16)'; g.lineWidth = 1.5;
+  330        for (let k = 0; k < 7; k++) {
+  331          const x = i * 128 + 8 + rnd() * 112;
+  332          g.beginPath(); g.moveTo(x, y + 4); g.bezierCurveTo(x + rnd() * 14 - 7, y + len * 0.3, x + rnd() * 14 - 7, y + len * 0.6, x, y + len - 4); g.stroke();
+  333        }
+  334        g.fillStyle = 'rgba(15,6,2,0.7)'; g.fillRect(i * 128, y + len - 2, 128, 3);
+  335        y += len;
+  336      }
+  337      g.fillStyle = 'rgba(15,6,2,0.7)'; g.fillRect(i * 128, 0, 2, 1024);
+  338    }
+  339    const t = new T.CanvasTexture(c);
+  340    t.colorSpace = T.SRGBColorSpace; t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(4, 3.7);
+  341    t.anisotropy = renderer.capabilities.getMaxAnisotropy();
+  342    const m = new T.Mesh(new T.PlaneGeometry(2 * HX, 2 * HZ), new T.MeshStandardMaterial({ map: t, roughness: 0.6 }));
+  343    m.rotation.x = -Math.PI / 2; m.receiveShadow = true; scene.add(m);
+  344  
+  345    /* carpet with the same print, narrow burgundy border */
+  346    put(scene, box(6.7, 0.012, 6.2), velvetDark, 0, 0.006, 0);
+  347    const rug = papered(6.5, 6.0, 0.11, 0.57, 0.92);
+  348    rug.rotation.x = -Math.PI / 2; rug.position.set(0, 0.0135, 0); scene.add(rug);
+  349  
+  350    for (const s of [-1, 1]) {
+  351      put(scene, box(2 * HX, 0.16, 0.03), walnutDark, 0, 0.08, s * (HZ - 0.015));
+  352      put(scene, box(0.03, 0.16, 2 * HZ), walnutDark, s * (HX - 0.015), 0.08, 0);
+  353    }
+  354  })();
+  355  
+  356  /* ------------------------------------------------------------------ *
+  357   *  Furniture                                                         *
+  358   * ------------------------------------------------------------------ */
+  359  (function fireplace() {
+  360    const g = group(-0.6, 0, -HZ, 0);
+  361    put(g, box(0.28, 1.05, 0.3), stone, -0.62, 0.525, 0.15);
+  362    put(g, box(0.28, 1.05, 0.3), stone, 0.62, 0.525, 0.15);
+  363    put(g, box(1.52, 0.24, 0.3), stone, 0, 0.93, 0.15);
+  364    put(g, box(1.72, 0.07, 0.4), stone, 0, 1.085, 0.2);
+  365    put(g, box(0.98, 0.83, 0.02), soot, 0, 0.415, 0.02);
+  366    put(g, box(1.7, 0.04, 0.6), stone, 0, 0.02, 0.45);
+  367    for (const x of [-0.25, 0, 0.25]) put(g, box(0.02, 0.2, 0.2), iron, x, 0.16, 0.16);
+  368    put(g, cyl(0.05, 0.05, 0.6, 14), oak, 0, 0.29, 0.13, 0, 0, Math.PI / 2);
+  369    put(g, cyl(0.045, 0.045, 0.5, 14), walnut, 0.03, 0.29, 0.22, 0, 0, Math.PI / 2);
+  370    put(g, cyl(0.045, 0.045, 0.52, 14), oak, -0.02, 0.37, 0.18, 0, 0.15, Math.PI / 2);
+  371    /* mantel clock */
+  372    put(g, box(0.3, 0.24, 0.13), walnut, 0, 1.24, 0.2);
+  373    put(g, cyl(0.15, 0.15, 0.13, 32), walnut, 0, 1.36, 0.2, Math.PI / 2);
+  374    put(g, cyl(0.105, 0.105, 0.012, 32), cream, 0, 1.33, 0.27, Math.PI / 2);
+  375    put(g, box(0.008, 0.075, 0.004), iron, 0.022, 1.357, 0.279, 0, 0, -0.7);
+  376    put(g, box(0.011, 0.05, 0.004), iron, -0.018, 1.343, 0.279, 0, 0, 0.95);
+  377    /* candlesticks and vase */
+  378    for (const x of [-0.62, 0.4]) {
+  379      put(g, turned([[0, 0], [0.055, 0], [0.05, 0.015], [0.014, 0.03], [0.012, 0.1], [0.022, 0.115], [0.012, 0.13], [0.012, 0.19], [0.03, 0.2], [0.03, 0.215], [0, 0.215]]), brass, x, 1.12, 0.2);
+  380      put(g, cyl(0.012, 0.012, 0.16, 14), cream, x, 1.41, 0.2);
+  381    }
+  382    put(g, turned([[0, 0], [0.05, 0], [0.085, 0.08], [0.075, 0.16], [0.035, 0.21], [0.045, 0.24], [0.03, 0.24], [0.02, 0.2]]), mat('#e2e4e0', 0.35), 0.66, 1.12, 0.2);
+  383  })();
+  384  
+  385  (function bookcase() {
+  386    const g = group(2.3, 0, -HZ + 0.17, 0);
+  387    const W = 1.7, HH = 1.95, D = 0.32;
+  388    put(g, box(0.04, HH, D), walnut, -W / 2, HH / 2, 0);
+  389    put(g, box(0.04, HH, D), walnut, W / 2, HH / 2, 0);
+  390    put(g, box(W, HH, 0.02), walnutDark, 0, HH / 2, -D / 2 + 0.01);
+  391    for (let i = 0; i < 6; i++) put(g, box(W + 0.04, 0.035, D), walnut, 0, 0.1 + i * 0.367, 0);
+  392    put(g, box(W, 0.1, D - 0.03), walnutDark, 0, 0.05, 0);
+  393    const rnd = sequence(913);
+  394    const tones = ['#6b2430', '#23405a', '#2f5a45', '#7a5a34', '#40304e', '#8a3b25', '#d6cbb0', '#1f2c33', '#58663a'].map(c => mat(c, 0.85));
+  395    for (let s = 0; s < 5; s++) {
+  396      let x = -W / 2 + 0.05;
+  397      const base = 0.1 + s * 0.367 + 0.018, gap = 0.3 + rnd() * 0.75;
+  398      while (x < W / 2 - 0.09) {
+  399        const w = 0.022 + rnd() * 0.034, h = 0.2 + rnd() * 0.1, d = 0.17 + rnd() * 0.06;
+  400        if (Math.abs(x + W / 2 - gap) < 0.14) { x += 0.05; continue; }
+  401        put(g, box(w, h, d), tones[Math.floor(rnd() * tones.length)], x + w / 2, base + h / 2, 0.02 + rnd() * 0.02);
+  402        x += w + 0.002;
+  403      }
+  404      if (s === 1) put(g, ball(0.075), mat('#33617a', 0.4), -W / 2 + gap, base + 0.078, 0.03);
+  405      if (s === 3) put(g, turned([[0, 0], [0.05, 0], [0.07, 0.07], [0.04, 0.16], [0.05, 0.19], [0.03, 0.19]]), clay, -W / 2 + gap, base, 0.03);
+  406    }
+  407  })();
+  408  
+  409  (function sofa() {
+  410    const g = group(-HX + 0.52, 0, 0.35, Math.PI / 2);
+  411    put(g, printed(soft(2.15, 0.26, 0.86, 0.05)), fabric, 0, 0.27, 0);
+  412    put(g, printed(soft(2.15, 0.62, 0.22, 0.08)), fabric, 0, 0.66, -0.33, -0.1);
+  413    for (const s of [-1, 1]) {
+  414      put(g, printed(soft(0.2, 0.46, 0.86, 0.07)), fabric, s * 1.0, 0.46, 0);
+  415      put(g, printed(soft(0.86, 0.17, 0.66, 0.06)), fabric, s * 0.445, 0.47, 0.08);
+  416      for (const z of [-0.33, 0.33]) put(g, cyl(0.03, 0.02, 0.14, 12), walnutDark, s * 0.95, 0.07, z);
+  417    }
+  418    put(g, soft(0.42, 0.42, 0.13, 0.06), cream, -0.66, 0.74, -0.1, -0.35, 0.2);
+  419    put(g, soft(0.4, 0.4, 0.13, 0.06), mat('#31594d', 0.95), 0.68, 0.73, -0.1, -0.35, -0.2);
+  420  })();
+  421  
+  422  (function armchair() {
+  423    const g = group(1.75, 0, -1.55, -0.65);
+  424    put(g, soft(0.8, 0.24, 0.76, 0.05), mat('#2c4d44', 0.95), 0, 0.3, 0);
+  425    put(g, soft(0.8, 0.72, 0.2, 0.08), mat('#335a4f', 0.95), 0, 0.74, -0.3, -0.12);
+  426    for (const s of [-1, 1]) {
+  427      put(g, soft(0.15, 0.4, 0.74, 0.06), mat('#335a4f', 0.95), s * 0.38, 0.48, 0);
+  428      for (const z of [-0.29, 0.29]) put(g, cyl(0.026, 0.018, 0.18, 12), walnutDark, s * 0.33, 0.09, z);
+  429    }
+  430    put(g, soft(0.58, 0.14, 0.6, 0.05), mat('#3a6558', 0.95), 0, 0.47, 0.05);
+  431  })();
+  432  
+  433  (function coffeeTable() {
+  434    const g = group(-0.75, 0, 0.3, 0.06);
+  435    put(g, soft(0.62, 0.05, 1.15, 0.015), walnut, 0, 0.42, 0);
+  436    put(g, box(0.52, 0.02, 1.02), walnutDark, 0, 0.15, 0);
+  437    for (const x of [-0.26, 0.26]) for (const z of [-0.5, 0.5]) put(g, cyl(0.025, 0.018, 0.4, 12), walnut, x, 0.2, z);
+  438    put(g, turned([[0, 0], [0.06, 0], [0.065, 0.012], [0.13, 0.06], [0.155, 0.09], [0.145, 0.09], [0.12, 0.06], [0, 0.025]]), cream, 0.02, 0.445, -0.25);
+  439    put(g, ball(0.045), mat('#9c2f22', 0.5), -0.02, 0.52, -0.27);
+  440    put(g, ball(0.043), mat('#7f8f2f', 0.5), 0.06, 0.518, -0.22);
+  441    put(g, box(0.2, 0.03, 0.28), mat('#23405a', 0.85), -0.05, 0.46, 0.27, 0, 0.3);
+  442    put(g, box(0.17, 0.026, 0.24), mat('#8a3b25', 0.85), -0.04, 0.488, 0.27, 0, 0.12);
+  443    put(g, box(0.3, 0.12, 0.22), oak, 0.02, 0.22, 0.2, 0, 0.1);
+  444  })();
+  445  
+  446  (function desk() {
+  447    const g = group(HX - 0.37, 0, 0.95, -Math.PI / 2);
+  448    put(g, soft(1.6, 0.05, 0.7, 0.012), walnut, 0, 0.76, 0);
+  449    for (const s of [-1, 1]) {
+  450      put(g, box(0.42, 0.7, 0.6), walnut, s * 0.56, 0.38, 0);
+  451      for (let i = 0; i < 3; i++) {
+  452        put(g, box(0.36, 0.19, 0.02), oak, s * 0.56, 0.17 + i * 0.215, 0.305);
+  453        put(g, ball(0.014), brass, s * 0.56, 0.17 + i * 0.215, 0.325);
+  454      }
+  455    }
+  456    put(g, box(0.7, 0.09, 0.02), oak, 0, 0.68, 0.28);
+  457    put(g, box(0.46, 0.006, 0.32), mat('#294a40', 0.9), 0, 0.789, 0.1);
+  458    put(g, box(0.21, 0.003, 0.29), cream, -0.05, 0.794, 0.1, 0, 0.14);
+  459    put(g, box(0.21, 0.003, 0.29), cream, 0.09, 0.797, 0.09, 0, -0.1);
+  460    put(g, cyl(0.03, 0.034, 0.05, 20), mat('#20303a', 0.3), 0.32, 0.81, 0.02);
+  461    put(g, box(0.17, 0.05, 0.24), mat('#6b2430', 0.85), -0.58, 0.81, 0.08, 0, 0.2);
+  462    put(g, box(0.16, 0.035, 0.22), mat('#23405a', 0.85), -0.58, 0.852, 0.08, 0, 0.05);
+  463    /* desk lamp */
+  464    put(g, cyl(0.08, 0.09, 0.02), iron, 0.58, 0.795, -0.08);
+  465    put(g, cyl(0.009, 0.009, 0.34, 12), iron, 0.58, 0.96, -0.08);
+  466    put(g, cyl(0.07, 0.13, 0.16, 32), mat('#d9c9a0', 0.9), 0.58, 1.17, -0.08);
+  467    /* chair */
+  468    const c = group(HX - 1.12, 0, 0.98, -Math.PI / 2 + 0.25 + Math.PI);
+  469    put(c, soft(0.46, 0.06, 0.44, 0.02), velvet, 0, 0.47, 0);
+  470    for (const x of [-0.19, 0.19]) {
+  471      put(c, cyl(0.02, 0.015, 0.45, 12), walnut, x, 0.225, 0.18);
+  472      put(c, cyl(0.02, 0.015, 0.95, 12), walnut, x, 0.475, -0.19);
+  473    }
+  474    put(c, box(0.4, 0.09, 0.02), walnut, 0, 0.88, -0.19);
+  475    put(c, box(0.4, 0.05, 0.02), walnut, 0, 0.68, -0.19);
+  476  })();
+  477  
+  478  (function frontWall() {
+  479    /* door */
+  480    const d = group(1.6, 0, HZ, Math.PI);
+  481    put(d, box(1.0, 2.12, 0.04), walnutDark, 0, 1.06, 0.02);
+  482    const leafFace = papered(0.92, 2.06, 0.31, 0.07, 0.94);
+  483    leafFace.position.set(0, 1.05, 0.0415); d.add(leafFace);
+  484    put(d, ball(0.032), brass, -0.38, 1.0, 0.07);
+  485    /* chest under the wall */
+  486    const k = group(-1.1, 0, HZ - 0.34, Math.PI);
+  487    put(k, box(1.1, 0.42, 0.52), oak, 0, 0.23, 0);
+  488    put(k, box(1.14, 0.09, 0.56), walnut, 0, 0.485, 0);
+  489    for (const x of [-0.36, 0.36]) put(k, box(0.06, 0.5, 0.57), iron, x, 0.26, 0);
+  490    put(k, soft(0.6, 0.07, 0.4, 0.03), cream, 0.08, 0.565, 0, 0, 0.08);
+  491    put(k, soft(0.56, 0.06, 0.38, 0.025), velvet, 0.07, 0.625, 0, 0, -0.04);
+  492    /* plant */
+  493    const p = group(-2.75, 0, HZ - 0.55, 0);
+  494    put(p, turned([[0, 0], [0.15, 0], [0.21, 0.34], [0.23, 0.36], [0.19, 0.36], [0.17, 0.3], [0, 0.3]]), clay, 0, 0, 0);
+  495    const rnd = sequence(5150);
+  496    for (let i = 0; i < 26; i++) {
+  497      const a = i * 2.4, tilt = 0.25 + rnd() * 0.75, l = 0.45 + rnd() * 0.45;
+  498      const blade = new T.SphereGeometry(1, 10, 8); blade.scale(0.045, l / 2, 0.008); blade.translate(0, l / 2, 0);
+  499      const m = new T.Mesh(blade, leafMat);
+  500      m.position.set(Math.cos(a) * 0.05, 0.3, Math.sin(a) * 0.05);
+  501      m.rotation.set(0, -a, 0); m.rotateZ(-tilt); m.rotateY(Math.PI / 2);
+  502      m.castShadow = m.receiveShadow = true; p.add(m);
+  503    }
+  504  })();
+  505  
+  506  (function rightCorner() {
+  507    /* side cabinet, basket, floor lamp */
+  508    const g = group(HX - 0.27, 0, -1.25, -Math.PI / 2);
+  509    put(g, box(0.9, 0.78, 0.44), walnut, 0, 0.45, 0);
+  510    put(g, soft(0.98, 0.04, 0.5, 0.012), walnutDark, 0, 0.86, 0);
+  511    for (const s of [-1, 1]) {
+  512      put(g, box(0.4, 0.66, 0.02), oak, s * 0.215, 0.45, 0.225);
+  513      put(g, ball(0.013), brass, s * 0.045, 0.5, 0.245);
+  514    }
+  515    put(g, turned([[0, 0], [0.07, 0], [0.11, 0.1], [0.09, 0.22], [0.04, 0.29], [0.055, 0.33], [0.04, 0.33]]), mat('#31566e', 0.4), -0.22, 0.88, 0);
+  516    put(g, box(0.26, 0.05, 0.19), mat('#58663a', 0.85), 0.2, 0.905, 0, 0, 0.3);
+  517    const b = group(-2.95, 0, -2.6, 0);
+  518    put(b, turned([[0, 0], [0.2, 0], [0.25, 0.4], [0.235, 0.4], [0.19, 0.03], [0, 0.03]]), mat('#8a6a45', 1), 0, 0, 0);
+  519    put(b, cyl(0.035, 0.035, 0.55, 12), cream, 0.05, 0.3, 0.02, 0.15, 0, 0.2);
+  520    put(b, cyl(0.03, 0.03, 0.5, 12), cream, -0.06, 0.28, -0.03, -0.1, 0, -0.15);
+  521    const l = group(-2.95, 0, -1.55, 0);
+  522    put(l, cyl(0.15, 0.17, 0.03), iron, 0, 0.015, 0);
+  523    put(l, cyl(0.013, 0.013, 1.5, 12), iron, 0, 0.77, 0);
+  524    put(l, cyl(0.14, 0.23, 0.28, 36), mat('#d9c9a0', 0.9), 0, 1.6, 0);
+  525  })();
+  526  
+  527  (function ceilingLamp() {
+  528    const g = group(0.9, 0, -0.7, 0);
+  529    put(g, cyl(0.24, 0.24, 0.03, 40), brass, 0, H - 0.015, 0);
+  530    const bowl = new T.Mesh(new T.SphereGeometry(0.22, 32, 12, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), new T.MeshBasicMaterial({ color: '#e9dcb8' }));
+  531    bowl.scale.y = 0.5; bowl.position.set(0, H - 0.03, 0); g.add(bowl);
+  532  })();
+  533  
+  534  /* ------------------------------------------------------------------ *
+  535   *  The key: 17 cm, one mesh, in open air                             *
+  536   * ------------------------------------------------------------------ */
+  537  function keyGeometry() {
+  538    const position = [];
+  539    const add = (g, x, y) => {
+  540      g.translate(x, y, 0);
+  541      const p = (g.index ? g.toNonIndexed() : g).attributes.position;
+  542      for (let i = 0; i < p.count; i++) position.push(p.getX(i), p.getY(i), p.getZ(i));
+  543    };
+  544    const loop = (x, y) => add(new T.TorusGeometry(0.0150, 0.0072, 16, 40), x, y);
+  545    const bead = (x, y, rx, ry) => { const g = new T.SphereGeometry(1, 20, 14); g.scale(rx, ry, Math.min(rx, 0.0085)); add(g, x, y); };
+  546    /* bow of three loops, top at y = 0 */
+  547    loop(0, -0.0222); loop(-0.0205, -0.0545); loop(0.0205, -0.0545);
+  548    /* turned shaft: [height, radius] from the bow down to the tip */
+  549    add(new T.LatheGeometry([
+  550      [-0.172, 0], [-0.170, 0.005], [-0.165, 0.0085], [-0.159, 0.0075], [-0.154, 0.0055], [-0.148, 0.0075], [-0.141, 0.0095],
+  551      [-0.134, 0.0070], [-0.129, 0.0055], [-0.122, 0.0085], [-0.115, 0.0095], [-0.109, 0.0065], [-0.104, 0.0052], [-0.098, 0.0075],
+  552      [-0.093, 0.0120], [-0.088, 0.0135], [-0.083, 0.0110], [-0.078, 0.0065], [-0.071, 0.0070], [-0.055, 0.0075], [-0.048, 0]
+  553    ].map(p => new T.Vector2(p[1], p[0])), 24), 0, 0);
+  554    /* bit: two rounded teeth */
+  555    bead(0.0125, -0.1235, 0.0115, 0.0085); bead(0.0265, -0.1225, 0.0095, 0.0090);
+  556    bead(0.0125, -0.1535, 0.0120, 0.0085); bead(0.0285, -0.1545, 0.0095, 0.0095);
+  557    const geo = new T.BufferGeometry();
+  558    geo.setAttribute('position', new T.Float32BufferAttribute(position, 3));
+  559    geo.setAttribute('uv', new T.Float32BufferAttribute(new Float32Array(position.length / 3 * 2), 2));
+  560    geo.computeVertexNormals();
+  561    /* engraved with the clover print at its own scale; every facet is mapped along its main axis,
+  562       so that the engraving is not stretched on any side */
+  563    const pos = geo.attributes.position, uv = geo.attributes.uv, k = 1 / (TILE * ENGRAVE.scale);
+  564    const e1 = new T.Vector3(), e2 = new T.Vector3(), v = [new T.Vector3(), new T.Vector3(), new T.Vector3()];
+  565    for (let i = 0; i < pos.count; i += 3) {
+  566      for (let j = 0; j < 3; j++) v[j].fromBufferAttribute(pos, i + j);
+  567      const n = e1.subVectors(v[1], v[0]).cross(e2.subVectors(v[2], v[0]));
+  568      const ax = Math.abs(n.x), ay = Math.abs(n.y), az = Math.abs(n.z);
+  569      for (let j = 0; j < 3; j++) {
+  570        const p = v[j], a = ax > az && ax > ay ? p.z + 0.06 : p.x, b = ay > ax && ay > az ? p.z + p.y : p.y;
+  571        uv.setXY(i + j, ENGRAVE.u + a * k, ENGRAVE.v + b * k);
+  572      }
+  573    }
+  574    return geo;
+  575  }
+  576  /* a patch of the print that is gilt all over */
+  577  const ENGRAVE = { scale: 0.5, u: 0.8672, v: 0.2031 };
+  578  const KEY_AT = new T.Vector3(-0.7, 2.42, 0.35);
+  579  const key = new T.Mesh(keyGeometry(), crisp(new T.MeshBasicMaterial({ map: paper })));
+  580  key.name = 'key';
+  581  key.position.copy(KEY_AT);
+  582  key.rotation.y = 0.12;
+  583  scene.add(key);
+  584  
+  585  /* ------------------------------------------------------------------ *
+  586   *  Light: fixed, shadows baked once                                  *
+  587   * ------------------------------------------------------------------ */
+  588  scene.add(new T.HemisphereLight('#fff3dc', '#4a3a2c', 1.7));
+  589  const lamp = new T.SpotLight('#ffe9c4', 60, 0, 1.25, 0.6, 2);
+  590  lamp.position.set(0.9, 3.2, -0.7);
+  591  lamp.target.position.set(0.3, 0, 0.1);
+  592  lamp.castShadow = true;
+  593  lamp.shadow.mapSize.set(2048, 2048);
+  594  lamp.shadow.camera.near = 0.2; lamp.shadow.camera.far = 9;
+  595  lamp.shadow.bias = -0.0006; lamp.shadow.normalBias = 0.02;
+  596  scene.add(lamp, lamp.target);
+  597  const fill = new T.DirectionalLight('#dfe9ff', 0.7);
+  598  fill.position.set(-2, 3, 3);
+  599  scene.add(fill);
+  600  
+  601  scene.updateMatrixWorld(true);
+  602  renderer.shadowMap.autoUpdate = false;
+  603  renderer.shadowMap.needsUpdate = true;
+  604  
+  605  /* ------------------------------------------------------------------ *
+  606   *  Camera: left drag orbits, wheel zooms, right drag pans            *
+  607   * ------------------------------------------------------------------ */
+  608  /* The camera moves at standing height and keeps clear of the furniture along the walls. */
+  609  const LO = new T.Vector3(-2.65, 1.35, -2.7), HI = new T.Vector3(2.65, 1.95, 2.75);
+  610  const TILT = [1.3, 1.84], REACH = [2.4, 3.6];
+  611  const PLO = new T.Vector3(-0.15, 1.45, -0.6), PHI = new T.Vector3(0.45, 1.9, 0.05);
+  612  const target = new T.Vector3(0.05, 1.7, -0.25);
+  613  const orbit = { theta: 0.07, phi: 1.54, radius: 3.0 };
+  614  const dir = new T.Vector3();
+  615  
+  616  function place() {
+  617    target.clamp(PLO, PHI);
+  618    /* height limits stop the tilt, side limits shorten the arm */
+  619    const y = Math.min(HI.y, Math.max(LO.y, target.y + Math.cos(orbit.phi) * orbit.radius));
+  620    orbit.phi = Math.acos((y - target.y) / orbit.radius);
+  621    dir.setFromSphericalCoords(1, orbit.phi, orbit.theta);
+  622    let r = orbit.radius;
+  623    for (const a of ['x', 'z']) {
+  624      if (dir[a] > 1e-6) r = Math.min(r, (HI[a] - target[a]) / dir[a]);
+  625      else if (dir[a] < -1e-6) r = Math.min(r, (LO[a] - target[a]) / dir[a]);
+  626    }
+  627    camera.position.setFromSphericalCoords(r, orbit.phi, orbit.theta).add(target);
+  628    camera.lookAt(target);
+  629    camera.updateMatrixWorld(true);
+  630    return r;
+  631  }
+  632  
+  633  let queued = false, over = false;
+  634  function draw() { queued = false; renderer.render(scene, camera); }
+  635  function redraw() { if (!queued) { queued = true; requestAnimationFrame(draw); } }
+  636  function moved() { place(); redraw(); poseChanged(); }
+  637  function resize() {
+  638    const w = window.innerWidth, h = window.innerHeight;
+  639    renderer.setSize(w, h, false);
+  640    camera.aspect = w / h; camera.updateProjectionMatrix();
+  641    redraw();
+  642  }
+  643  window.addEventListener('resize', resize);
+  644  
+  645  /* ------------------------------------------------------------------ *
+  646   *  Event log                                                         *
+  647   * ------------------------------------------------------------------ */
+  648  let events = [];
+  649  const round = (v) => Math.round(v * 1000) / 1000;
+  650  const seconds = () => round((performance.now() - t0) / 1000);
+  651  const pose = () => ({ position: camera.position.toArray().map(round), target: target.toArray().map(round) });
+  652  let lastPose = -1e9, poseTimer = 0;
+  653  function poseChanged() {
+  654    if (poseTimer) return;
+  655    const wait = lastPose + 205 - performance.now();
+  656    if (wait <= 0) logPose(); else poseTimer = setTimeout(logPose, wait);
+  657  }
+  658  function logPose() {
+  659    poseTimer = 0; lastPose = performance.now();
+  660    events.push(Object.assign({ type: 'pose', t: seconds() }, pose()));
+  661  }
+  662  function flush() {
+  663    if (!events.length) return;
+  664    const body = JSON.stringify({ events });
+  665    events = [];
+  666    try {
+  667      fetch('/log', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body, keepalive: body.length < 60000 }).catch(function () {});
+  668    } catch (e) { /* ignored */ }
+  669  }
+  670  setInterval(flush, 2000);
+  671  
+  672  /* ------------------------------------------------------------------ *
+  673   *  Mouse                                                             *
+  674   * ------------------------------------------------------------------ */
+  675  const ray = new T.Raycaster(), ndc = new T.Vector2();
+  676  let misses = 0, press = null;
+  677  
+  678  /* The key counts as clicked only if it is the first thing under the cursor. */
+  679  function hitsKey(x, y) {
+  680    const b = canvas.getBoundingClientRect();
+  681    ndc.set((x - b.left) / b.width * 2 - 1, -((y - b.top) / b.height) * 2 + 1);
+  682    ray.setFromCamera(ndc, camera);
+  683    if (!ray.intersectObject(key, false).length) return false;
+  684    return ray.intersectObjects(scene.children, true)[0].object === key;
+  685  }
+  686  function click(x, y) {
+  687    const hit = hitsKey(x, y);
+  688    const t = seconds();
+  689    events.push(Object.assign({ type: 'click', t, hit }, pose()));
+  690    if (!hit) { misses++; return; }
+  691    over = true;
+  692    document.getElementById('found-time').textContent = 'Time: ' + t.toFixed(1) + ' seconds';
+  693    document.getElementById('found-miss').textContent = 'Wrong clicks: ' + misses;
+  694    document.getElementById('found').classList.add('on');
+  695    flush();
+  696  }
+  697  
+  698  canvas.addEventListener('contextmenu', (e) => e.preventDefault());
+  699  canvas.addEventListener('pointerdown', (e) => {
+  700    if (over || press || (e.button !== 0 && e.button !== 2)) return;
+  701    e.preventDefault();
+  702    try { canvas.setPointerCapture(e.pointerId); } catch (err) { /* synthetic pointer */ }
+  703    press = { id: e.pointerId, button: e.button, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, at: e.timeStamp, drag: false };
+  704  });
+  705  const right = new T.Vector3(), up = new T.Vector3();
+  706  canvas.addEventListener('pointermove', (e) => {
+  707    if (over || !press || e.pointerId !== press.id) return;
+  708    if (!press.drag && Math.hypot(e.clientX - press.x0, e.clientY - press.y0) <= 5) return;
+  709    press.drag = true;
+  710    const dx = e.clientX - press.x, dy = e.clientY - press.y;
+  711    press.x = e.clientX; press.y = e.clientY;
+  712    if (!dx && !dy) return;
+  713    if (press.button === 0) {
+  714      orbit.theta -= dx * 0.005;
+  715      orbit.phi = Math.min(TILT[1], Math.max(TILT[0], orbit.phi - dy * 0.005));
+  716    } else {
+  717      const k = 2 * Math.max(orbit.radius, 0.8) * Math.tan(camera.fov * Math.PI / 360) / canvas.clientHeight;
+  718      right.setFromMatrixColumn(camera.matrixWorld, 0); up.setFromMatrixColumn(camera.matrixWorld, 1);
+  719      target.addScaledVector(right, -dx * k).addScaledVector(up, dy * k);
+  720    }
+  721    moved();
+  722  });
+  723  canvas.addEventListener('pointerup', (e) => {
+  724    if (!press || e.pointerId !== press.id || e.button !== press.button) return;
+  725    const p = press; press = null;
+  726    if (over || p.button !== 0 || p.drag) return;
+  727    if (e.timeStamp - p.at <= 300 && Math.hypot(e.clientX - p.x0, e.clientY - p.y0) <= 5) click(p.x0, p.y0);
+  728  });
+  729  canvas.addEventListener('pointercancel', () => { press = null; });
+  730  canvas.addEventListener('wheel', (e) => {
+  731    e.preventDefault();
+  732    if (over || !e.deltaY) return;
+  733    const px = e.deltaMode === 1 ? e.deltaY * 33 : e.deltaMode === 2 ? e.deltaY * 400 : e.deltaY;
+  734    const step = Math.max(-300, Math.min(300, px));
+  735    orbit.radius = Math.min(REACH[1], Math.max(REACH[0], Math.max(place(), REACH[0]) * Math.exp(step * 0.0012)));
+  736    moved();
+  737  }, { passive: false });
+  738  
+  739  /* ------------------------------------------------------------------ */
+  740  place();
+  741  resize();
+  742  draw();
+  743  const t0 = performance.now();
+  744  })();
+  745  </script>
+  746  </body>
+  747  </html>
+  748

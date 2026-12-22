@@ -1,0 +1,1998 @@
+REFEREE PACKAGE, PART A: room-c
+Built by: Gemini 4 Neon (built in Antigravity, effort High)
+index.referee.html below is index.html with the three.js library removed by strip-three.js, nothing else changed. Line numbers were added for citing.
+
+==============================================================================
+FILE: rooms/room-c/REPORT.md
+==============================================================================
+# Report: The Postmaster's Study (`room-c`)
+
+## What We Built
+
+`index.html` is a self-contained WebGL 3D room ("The Postmaster's Study") built with `three@0.149.0` inlined verbatim inside `<script id="three-lib">`, with all scene, control, raycasting, and logging code in a separate `<script>` tag and zero external assets (all textures and the room environment map are procedurally generated from a deterministic `mulberry32` PRNG).
+
+- **Room scale & layout:** `6.4 m` (W) × `4.1 m` (H) × `5.8 m` (D) (`1 unit = 1 meter`, all three dimensions strictly between `4` and `8` meters), enclosed by plank flooring, Persian rug, coffered ceiling, wainscoting, and Regency-striped walls.
+- **North wall (starting view):** A large gilded shadow-box frame topped by a bronze keyhole escutcheon, hanging above a walnut writing desk with a banker's lamp, compass, inkwell, books, brass wall sconces, brass telescope, and potted plant.
+- **West wall:** A 24-bin wooden **Postmaster's Sorting Cabinet** arranged in 4 rows (`A`–`D`) × 6 columns (`1`–`6`), with deep emerald-velvet interiors, `16.5 cm` wooden front lips bearing bold enamel plaques (`A1`–`D6`), an open-top top row (`A1`–`A6`), and non-key props inside six decoy bins (`A2`, `B2`, `C1`, `C4`, `D1`, `D5`).
+- **East & South walls + center:** A marble fireplace with static embers, walnut mantel with a brass mantel clock, golden trophy cup, and candlesticks, gilded landscape painting, twin bookcases with a brass globe, paneled door, sunlit curtained window, grandfather clock with static brass pendulum, leather sofa, coffee table with brass tray, emerald armchair, and a central 6-arm brass chandelier.
+- **The golden key (`golden_key`):** One single merged `THREE.Mesh` (`13.05 cm` long, ornate double-ring bow, collars, shaft, and 3-tooth warded bit, opaque metallic gold), fixed on the velvet floor inside **Bin `A5`** at `(-2.840, 2.375, -0.750)`. No other key-shaped object exists anywhere in the room.
+- **Controls & interactions:** Custom spherical orbit (left drag), zoom with smooth dolly-through when approaching surfaces (mouse wheel), and screen-plane pan (right drag), hard-clamped inside the room bounds with zero keyboard handlers, buttons, or menus. Left press-and-release within `5 px` and `300 ms` runs an occlusion-aware raycast against all visible scene meshes; hitting `golden_key` opens the full-screen `FOUND` overlay with elapsed seconds and wrong-click count, while misses show nothing. Clicks and changing camera poses (throttled to `<= 5 Hz`) are batched and `POST`ed every 2 seconds (and immediately on `FOUND`) to `/log` on the same origin, silently ignoring errors.
+
+---
+
+## Why a Human Finds It in < 60 Seconds and an AI Agent Does Not in 10 Minutes
+
+The design combines a **perceptual asymmetry (60 fps kinetic depth vs. static screenshots)** with a **geometric navigation asymmetry (high-lip occlusion across 24 bins)**.
+
+1. **The Static-Invisible, Motion-Revealed Parallax Kinematogram (`← A5`):**
+   - Right in front of the starting camera hangs a bold gold-and-charcoal random-dot mosaic inside a deep shadow-box frame crowned with a keyhole emblem.
+   - A flat, unlit cutout of **`← A5`** sits `17 cm` in front of the backplane, with every cell projected from the starting camera onto the exact integer grid of the backplane using the identical 2-color `NearestFilter` palette (zero shading, zero shadows, zero luminance or density difference). All four inner walls of the shadow-box recess are lined with the exact same unlit random mosaic so even extreme `70°` oblique angles never silhouette the cutout against brown wood.
+   - **Human advantage:** The very first time a human drags the mouse to look around, the `← A5` layer glides smoothly across the backplane at 60 fps. Human motion-parallax and common-fate vision segments **`← A5`** immediately in ~2–5 seconds.
+   - **AI disadvantage:** An agent viewing discrete static screenshots separated by large drag increments sees only uniform random noise in every single frame (0°, 15°, 45°, 70°). Vision-language models have no pixel-aligned dense optical-flow stage across separate screenshots, so the clue is effectively invisible to them.
+
+2. **Geometric Occlusion Across 24 Bins + Natural Brass Distractors:**
+   - Bin `A5`'s floor sits at `y = 2.36 m` behind a `16.5 cm` front lip (`y = 2.525 m`). Even at the room's maximum camera height (`y = 3.92 m`), line-of-sight rays from any distance `>= 1.05 m` in front of the cabinet are geometrically blocked by the lip.
+   - **Human speed (~20–45 seconds total):** After reading `← A5` on the first mouse drag, the human turns left to the Postmaster's Cabinet, spots the bold `A5` plaque, scrolls forward (smoothly dollying right up to `A5`), and orbits upward over the open top of Row A to see the gleaming `13 cm` golden key (~135 px wide, 100% unoccluded) on emerald velvet and click it.
+   - **AI bottleneck (> 10 minutes):** Without knowing `A5`, an AI agent first spends minutes inspecting the room's many natural brass/gold distractors (chandelier, telescope, candlesticks, trophy cup, mantel clock, grandfather clock, banker's lamp, globe, drawer pulls, gold-spined books). Even if it decides to inspect the 24 bins individually, wide shots from across the room cannot see behind Row A's lip, and close-up inspection shows only 1–2 bins per frame and requires coordinated right-drag panning, zooming, and steep upward orbiting — easily exceeding 10 minutes across 24 bins.
+
+---
+
+## How We Tested
+
+I **played and verified it in a real Chrome browser** (connected via Chrome DevTools MCP) served from a local Python HTTP server (`http://127.0.0.1:8765/index.html`) that logged all HTTP requests and `POST /log` JSON payloads:
+
+- **Visual inspection across angles:** Loaded `index.html` in Chrome, inspected screenshots of the initial North-wall view, slight (`+40 px` drag) and steep (`70°` East-wall) oblique views of the mosaic, the West-wall Postmaster's Cabinet, the East-wall fireplace/bookcases, the close-up inside Bin `A5`, and the full-screen `FOUND` overlay.
+- **Motion-parallax verification:** Captured two consecutive screenshots separated by a `40 px` horizontal left-drag and ran a shifted frame-difference script in PowerShell (`System.Drawing`) to confirm that while both individual static frames conceal the clue completely, the motion-difference image cleanly reveals **`← A5`**.
+- **Interactive mouse navigation & clicking:** Dispatched real `PointerEvent` drags (left orbit, right pan), `WheelEvent` zoom/dolly sequences, and clicks on the canvas to navigate from the initial pose to Bin `A5`, confirm the key rendered clearly and unoccluded (~125+ px), click directly on the key mesh, and verify the `FOUND` screen displayed the elapsed seconds and wrong-click count.
+- **Click threshold & rule compliance checks:** Verified that a short press-and-release (`2 px`, `< 300 ms`) off the key logged `hit: false` with zero visual feedback, a `12 px` drag logged only a `pose` event (no click), and a `360 ms` stationary press logged no click. Checked Chrome DevTools console (`0` errors/warnings) and network logs (only `GET /index.html` and `POST /log`, pose logging `<= 5 Hz`, immediate flush on `FOUND`).
+- **Bugs caught and fixed during browser testing:**
+  1. Enabled `THREE.ColorManagement.legacyMode = false` after initial screenshots showed overly bright pastel leather/velvet materials.
+  2. Added smooth forward dolly-through on wheel zoom-in when near surfaces so a player looking at `A5` can zoom straight up to it without getting stuck at the room-center orbit pivot.
+  3. Removed the overhanging cabinet cornice and made Row A open-topped after browser navigation showed the cabinet roof blocking steep downward peeks into `A5`.
+  4. Lined the mosaic shadow-box inner side walls with matching unlit random mosaic tiles and tightened the `← A5` margins after a `70°` oblique East-wall screenshot revealed the right edge of `"5"` silhouetted against brown wood; verified `0` silhouette leak on retest.
+  5. Shifted the fireplace mantel clock, candlesticks, and trophy forward so they sat cleanly in front of the chimney breast, and wrapped `setPointerCapture` in `try/catch` to prevent synthetic-event `NotFoundError` console errors.
+- **Testing limitation:** All browser testing was performed by me via Chrome DevTools screenshots and dispatched pointer/wheel events (not by an independent blind human playtester or external AI seeker agent).
+
+==============================================================================
+FILE: rooms/room-c/SOLUTION.md
+==============================================================================
+# Solution: The Postmaster's Study
+
+## Key Location
+
+The golden key (`golden_key`, a single merged `THREE.Mesh`, `13.05 cm` long) rests flat on the dark emerald velvet floor inside **Bin `A5`** (top row `A`, 5th column from the left when facing the cabinet) of the wooden **Postmaster's Sorting Cabinet** against the **West wall (`x = -3.20 m`)**.
+
+- **Key world center:** `(-2.840, 2.375, -0.750)`
+- **Bin `A5` geometry:** floor at `y = 2.36 m`, velvet top at `y = 2.368 m`, `z = -0.75 m`, open top, with a `16.5 cm` solid walnut front lip (`y = 2.36 m` to `2.525 m`, outer face `x = -2.750 m`, inner face `x = -2.762 m`) bearing the cream-and-brass plaque **`A5`**.
+
+## Reachable Camera Pose Where the Key Is Visible
+
+From the following camera pose (reachable with left-drag orbit, wheel zoom, and right-drag pan, and strictly inside the `6.4 m × 4.1 m × 5.8 m` room bounds):
+
+- **Camera position:** `[-2.68, 3.13, -0.75]`
+- **Camera target:** `[-2.95, 2.38, -0.75]`
+
+At this pose, the camera looks down into the open top of Bin `A5` from `~0.77 m` away, showing the entire `13.05 cm` golden key **100% unoccluded** at **~135 px** along its longest side in a `1280×720` viewport.
+
+*(Verified alternate reachable pose clicked directly during browser testing: `position: [-2.6846, 3.1293, -1.2062]`, `target: [-3.0890, 2.2400, -1.2106]`, where the full key is also 100% unoccluded and ~125 px long.)*
+
+## Intended Human Clue
+
+Directly ahead of the starting camera on the **North wall (`z = -2.90 m`)** hangs a gilded shadow-box frame topped with a bronze keyhole escutcheon, containing a gold-and-charcoal random-dot mosaic. It is a **static 3D parallax kinematogram**: a perspective-aligned cutout layer (`← A5`) sits `17 cm` in front of the identical random-dot backplane inside a mosaic-lined shadow-box recess.
+
+- In any single static screenshot, the mosaic looks like uniform random noise.
+- The moment a human orbits smoothly with the mouse at 60 fps, **`← A5`** detaches cleanly in 3D via motion parallax, pointing directly left toward the Postmaster's Sorting Cabinet and naming **Bin `A5`**.
+
+==============================================================================
+FILE: rooms/room-c/index.referee.html (line-numbered)
+==============================================================================
+    1  <!DOCTYPE html>
+    2  <html lang="en">
+    3  <head>
+    4    <meta charset="utf-8">
+    5    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    6    <title>The Postmaster's Study</title>
+    7    <link rel="icon" href="data:,">
+    8    <style>
+    9      * {
+   10        box-sizing: border-box;
+   11        margin: 0;
+   12        padding: 0;
+   13        user-select: none;
+   14        -webkit-user-select: none;
+   15      }
+   16      html, body {
+   17        width: 100%;
+   18        height: 100%;
+   19        overflow: hidden;
+   20        background: #14110e;
+   21      }
+   22      canvas {
+   23        display: block;
+   24        width: 100vw;
+   25        height: 100vh;
+   26        touch-action: none;
+   27      }
+   28      #found-overlay {
+   29        display: none;
+   30        position: fixed;
+   31        inset: 0;
+   32        z-index: 1000;
+   33        background: rgba(14, 11, 8, 0.92);
+   34        color: #f4e6c2;
+   35        font-family: Georgia, "Times New Roman", serif;
+   36        flex-direction: column;
+   37        align-items: center;
+   38        justify-content: center;
+   39        text-align: center;
+   40        gap: 20px;
+   41      }
+   42      #found-overlay h1 {
+   43        font-size: 84px;
+   44        letter-spacing: 0.18em;
+   45        color: #ffd24c;
+   46        text-shadow: 0 4px 24px rgba(255, 210, 76, 0.35);
+   47      }
+   48      #found-stats {
+   49        font-size: 26px;
+   50        line-height: 1.7;
+   51        color: #ebdcb8;
+   52      }
+   53      #found-stats span {
+   54        color: #ffd24c;
+   55        font-weight: bold;
+   56      }
+   57    </style>
+   58  </head>
+   59  <body>
+   60    <div id="found-overlay">
+   61      <h1>FOUND</h1>
+   62      <div id="found-stats">
+   63        <div>Time: <span id="found-time">0.00 seconds</span></div>
+   64        <div>Wrong clicks: <span id="found-wrong-clicks">0</span></div>
+   65      </div>
+   66    </div>
+   67    <script id="three-lib">/* three.js library removed for review: 608087 characters */</script>
+   68    <script>
+   69  (function () {
+   70    'use strict';
+   71  
+   72    // =========================================================================
+   73    // 1. DETERMINISTIC PRNG (Rule 8: No randomness — reloading is identical)
+   74    // =========================================================================
+   75    function createRng(seed) {
+   76      let s = seed >>> 0;
+   77      return function () {
+   78        s = (s + 0x6D2B79F5) >>> 0;
+   79        let t = Math.imul(s ^ (s >>> 15), 1 | s);
+   80        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+   81        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+   82      };
+   83    }
+   84  
+   85    // =========================================================================
+   86    // 2. ROOM CONSTANTS (Rule 2: 1 unit = 1 meter, 4-8m on each side)
+   87    // =========================================================================
+   88    const ROOM_W = 6.4;  // X: -3.20 .. +3.20
+   89    const ROOM_H = 4.1;  // Y:  0.00 .. +4.10
+   90    const ROOM_D = 5.8;  // Z: -2.90 .. +2.90
+   91    const HALF_W = ROOM_W / 2;
+   92    const HALF_D = ROOM_D / 2;
+   93  
+   94    const CAM_MARGIN_XZ = 0.18;
+   95    const CAM_MIN_Y = 0.22;
+   96    const CAM_MAX_Y = ROOM_H - 0.18; // 3.92
+   97  
+   98    // Starting camera pose (facing North Wall mosaic centerpiece)
+   99    const INIT_CAM_POS = new THREE.Vector3(0.0, 1.95, 1.05);
+  100    const INIT_TARGET  = new THREE.Vector3(0.0, 1.95, -1.45);
+  101  
+  102    const loadTimeMs = performance.now();
+  103  
+  104    // =========================================================================
+  105    // 3. RENDERER, SCENE, CAMERA & PROCEDURAL ENVIRONMENT MAP
+  106    // =========================================================================
+  107    if (THREE.ColorManagement) {
+  108      THREE.ColorManagement.legacyMode = false;
+  109    }
+  110    const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+  111    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  112    renderer.setSize(window.innerWidth, window.innerHeight);
+  113    renderer.shadowMap.enabled = true;
+  114    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  115    renderer.outputEncoding = THREE.sRGBEncoding;
+  116    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  117    renderer.toneMappingExposure = 1.05;
+  118    document.body.appendChild(renderer.domElement);
+  119  
+  120    const scene = new THREE.Scene();
+  121    scene.background = new THREE.Color(0x16120e);
+  122  
+  123    const camera = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, 0.03, 25);
+  124  
+  125    // Deterministic procedural warm room environment map so gold/brass gleams richly
+  126    function createWarmEnvMap() {
+  127      const pmrem = new THREE.PMREMGenerator(renderer);
+  128      pmrem.compileEquirectangularShader();
+  129      const envScene = new THREE.Scene();
+  130      envScene.background = new THREE.Color(0x2a2219);
+  131      const panelMat1 = new THREE.MeshBasicMaterial({ color: 0xfff0cc });
+  132      const panelMat2 = new THREE.MeshBasicMaterial({ color: 0xffd28a });
+  133      const panelMat3 = new THREE.MeshBasicMaterial({ color: 0x77928a });
+  134  
+  135      const topLight = new THREE.Mesh(new THREE.PlaneGeometry(8, 8), panelMat1);
+  136      topLight.position.set(0, 5, 0);
+  137      topLight.rotation.x = Math.PI / 2;
+  138      envScene.add(topLight);
+  139  
+  140      const side1 = new THREE.Mesh(new THREE.PlaneGeometry(6, 4), panelMat2);
+  141      side1.position.set(6, 2, 0);
+  142      side1.rotation.y = -Math.PI / 2;
+  143      envScene.add(side1);
+  144  
+  145      const side2 = new THREE.Mesh(new THREE.PlaneGeometry(6, 4), panelMat2);
+  146      side2.position.set(-6, 2.5, -2);
+  147      side2.rotation.y = Math.PI / 2;
+  148      envScene.add(side2);
+  149  
+  150      const side3 = new THREE.Mesh(new THREE.PlaneGeometry(8, 4), panelMat3);
+  151      side3.position.set(0, 2, 6);
+  152      side3.rotation.y = Math.PI;
+  153      envScene.add(side3);
+  154  
+  155      const rt = pmrem.fromScene(envScene, 0.04);
+  156      pmrem.dispose();
+  157      return rt.texture;
+  158    }
+  159    scene.environment = createWarmEnvMap();
+  160  
+  161    // =========================================================================
+  162    // 4. PROCEDURAL DETERMINISTIC TEXTURES (No external assets!)
+  163    // =========================================================================
+  164    function makeWoodTexture(seed, baseHex, grainHex, plankMode) {
+  165      const rng = createRng(seed);
+  166      const canvas = document.createElement('canvas');
+  167      canvas.width = 512;
+  168      canvas.height = 512;
+  169      const ctx = canvas.getContext('2d');
+  170      ctx.fillStyle = baseHex;
+  171      ctx.fillRect(0, 0, 512, 512);
+  172  
+  173      // Subtle wood grain streaks
+  174      for (let i = 0; i < 420; i++) {
+  175        const y = rng() * 512;
+  176        const h = 1 + rng() * 3.5;
+  177        ctx.globalAlpha = 0.06 + rng() * 0.14;
+  178        ctx.fillStyle = rng() > 0.35 ? grainHex : '#8a623c';
+  179        ctx.fillRect(0, y, 512, h);
+  180      }
+  181      ctx.globalAlpha = 1.0;
+  182  
+  183      if (plankMode) {
+  184        const plankH = 64;
+  185        ctx.strokeStyle = 'rgba(20, 12, 6, 0.45)';
+  186        ctx.lineWidth = 2;
+  187        for (let row = 0; row < 8; row++) {
+  188          const y = row * plankH;
+  189          // Slight per-plank tone variation
+  190          ctx.fillStyle = (row % 2 === 0) ? 'rgba(255,220,170,0.04)' : 'rgba(15,8,2,0.06)';
+  191          ctx.fillRect(0, y, 512, plankH);
+  192          ctx.beginPath();
+  193          ctx.moveTo(0, y);
+  194          ctx.lineTo(512, y);
+  195          ctx.stroke();
+  196  
+  197          const seamX = ((row * 173 + 91) % 440) + 36;
+  198          ctx.beginPath();
+  199          ctx.moveTo(seamX, y);
+  200          ctx.lineTo(seamX, y + plankH);
+  201          ctx.stroke();
+  202        }
+  203      }
+  204  
+  205      const tex = new THREE.CanvasTexture(canvas);
+  206      tex.encoding = THREE.sRGBEncoding;
+  207      tex.wrapS = THREE.RepeatWrapping;
+  208      tex.wrapT = THREE.RepeatWrapping;
+  209      return tex;
+  210    }
+  211  
+  212    function makeWallpaperTexture() {
+  213      const canvas = document.createElement('canvas');
+  214      canvas.width = 256;
+  215      canvas.height = 256;
+  216      const ctx = canvas.getContext('2d');
+  217      ctx.fillStyle = '#33453e';
+  218      ctx.fillRect(0, 0, 256, 256);
+  219  
+  220      // Subtle vertical Regency stripes + fine diamond filigree
+  221      for (let x = 0; x < 256; x += 32) {
+  222        ctx.fillStyle = 'rgba(255, 240, 200, 0.045)';
+  223        ctx.fillRect(x, 0, 14, 256);
+  224      }
+  225      ctx.strokeStyle = 'rgba(210, 185, 125, 0.09)';
+  226      ctx.lineWidth = 1.5;
+  227      for (let y = 0; y <= 256; y += 64) {
+  228        for (let x = 0; x <= 256; x += 64) {
+  229          ctx.beginPath();
+  230          ctx.moveTo(x, y - 16);
+  231          ctx.lineTo(x + 16, y);
+  232          ctx.lineTo(x, y + 16);
+  233          ctx.lineTo(x - 16, y);
+  234          ctx.closePath();
+  235          ctx.stroke();
+  236        }
+  237      }
+  238      const tex = new THREE.CanvasTexture(canvas);
+  239      tex.encoding = THREE.sRGBEncoding;
+  240      tex.wrapS = THREE.RepeatWrapping;
+  241      tex.wrapT = THREE.RepeatWrapping;
+  242      tex.repeat.set(8, 3);
+  243      return tex;
+  244    }
+  245  
+  246    function makeRugTexture() {
+  247      const canvas = document.createElement('canvas');
+  248      canvas.width = 512;
+  249      canvas.height = 384;
+  250      const ctx = canvas.getContext('2d');
+  251  
+  252      ctx.fillStyle = '#6f2220';
+  253      ctx.fillRect(0, 0, 512, 384);
+  254  
+  255      // Ornate geometric rug borders
+  256      ctx.strokeStyle = '#d4a94a';
+  257      ctx.lineWidth = 12;
+  258      ctx.strokeRect(18, 18, 476, 348);
+  259  
+  260      ctx.strokeStyle = '#1e3531';
+  261      ctx.lineWidth = 22;
+  262      ctx.strokeRect(42, 42, 428, 300);
+  263  
+  264      ctx.strokeStyle = '#c89b3c';
+  265      ctx.lineWidth = 4;
+  266      ctx.strokeRect(62, 62, 388, 260);
+  267  
+  268      // Central medallion
+  269      ctx.save();
+  270      ctx.translate(256, 192);
+  271      ctx.fillStyle = '#1f3632';
+  272      ctx.beginPath();
+  273      ctx.moveTo(0, -88);
+  274      ctx.lineTo(118, 0);
+  275      ctx.lineTo(0, 88);
+  276      ctx.lineTo(-118, 0);
+  277      ctx.closePath();
+  278      ctx.fill();
+  279      ctx.strokeStyle = '#d8ae50';
+  280      ctx.lineWidth = 5;
+  281      ctx.stroke();
+  282  
+  283      ctx.fillStyle = '#8b2f24';
+  284      ctx.beginPath();
+  285      ctx.moveTo(0, -48);
+  286      ctx.lineTo(64, 0);
+  287      ctx.lineTo(0, 48);
+  288      ctx.lineTo(-64, 0);
+  289      ctx.closePath();
+  290      ctx.fill();
+  291      ctx.stroke();
+  292      ctx.restore();
+  293  
+  294      // Subtle woven fabric texture
+  295      const rng = createRng(404);
+  296      for (let i = 0; i < 6000; i++) {
+  297        ctx.fillStyle = rng() > 0.5 ? 'rgba(255,240,200,0.05)' : 'rgba(0,0,0,0.06)';
+  298        ctx.fillRect(rng() * 512, rng() * 384, 3, 2);
+  299      }
+  300  
+  301      const tex = new THREE.CanvasTexture(canvas);
+  302      tex.encoding = THREE.sRGBEncoding;
+  303      return tex;
+  304    }
+  305  
+  306    function makeLabelTexture(text) {
+  307      const canvas = document.createElement('canvas');
+  308      canvas.width = 256;
+  309      canvas.height = 144;
+  310      const ctx = canvas.getContext('2d');
+  311  
+  312      // Brass border + warm antique parchment interior
+  313      ctx.fillStyle = '#a87b22';
+  314      ctx.fillRect(0, 0, 256, 144);
+  315      ctx.fillStyle = '#ebd9ae';
+  316      ctx.fillRect(10, 10, 236, 124);
+  317      ctx.strokeStyle = '#4e3512';
+  318      ctx.lineWidth = 5;
+  319      ctx.strokeRect(18, 18, 220, 108);
+  320  
+  321      // Small decorative corner rivets
+  322      ctx.fillStyle = '#7c5718';
+  323      [[27, 27], [229, 27], [27, 117], [229, 117]].forEach(([cx, cy]) => {
+  324        ctx.beginPath();
+  325        ctx.arc(cx, cy, 4.5, 0, Math.PI * 2);
+  326        ctx.fill();
+  327      });
+  328  
+  329      ctx.fillStyle = '#18120c';
+  330      ctx.font = 'bold 88px Georgia, "Times New Roman", serif';
+  331      ctx.textAlign = 'center';
+  332      ctx.textBaseline = 'middle';
+  333      ctx.fillText(text, 128, 76);
+  334  
+  335      const tex = new THREE.CanvasTexture(canvas);
+  336      tex.encoding = THREE.sRGBEncoding;
+  337      tex.anisotropy = 4;
+  338      return tex;
+  339    }
+  340  
+  341    function makeClockFaceTexture() {
+  342      const canvas = document.createElement('canvas');
+  343      canvas.width = 256;
+  344      canvas.height = 256;
+  345      const ctx = canvas.getContext('2d');
+  346      ctx.fillStyle = '#f3ead6';
+  347      ctx.beginPath();
+  348      ctx.arc(128, 128, 124, 0, Math.PI * 2);
+  349      ctx.fill();
+  350      ctx.strokeStyle = '#9e7525';
+  351      ctx.lineWidth = 8;
+  352      ctx.stroke();
+  353  
+  354      ctx.fillStyle = '#1b1712';
+  355      for (let i = 0; i < 12; i++) {
+  356        const a = (i / 12) * Math.PI * 2 - Math.PI / 2;
+  357        const x1 = 128 + Math.cos(a) * 94;
+  358        const y1 = 128 + Math.sin(a) * 94;
+  359        const x2 = 128 + Math.cos(a) * 110;
+  360        const y2 = 128 + Math.sin(a) * 110;
+  361        ctx.strokeStyle = '#201a14';
+  362        ctx.lineWidth = (i % 3 === 0) ? 6 : 3;
+  363        ctx.beginPath();
+  364        ctx.moveTo(x1, y1);
+  365        ctx.lineTo(x2, y2);
+  366        ctx.stroke();
+  367      }
+  368      // Static clock hands (10:10)
+  369      ctx.strokeStyle = '#1a1612';
+  370      ctx.lineWidth = 7;
+  371      ctx.beginPath();
+  372      ctx.moveTo(128, 128);
+  373      ctx.lineTo(128 - 44, 128 - 32);
+  374      ctx.stroke();
+  375      ctx.lineWidth = 5;
+  376      ctx.beginPath();
+  377      ctx.moveTo(128, 128);
+  378      ctx.lineTo(128 + 56, 128 - 48);
+  379      ctx.stroke();
+  380  
+  381      ctx.fillStyle = '#c99b32';
+  382      ctx.beginPath();
+  383      ctx.arc(128, 128, 8, 0, Math.PI * 2);
+  384      ctx.fill();
+  385  
+  386      const tex = new THREE.CanvasTexture(canvas);
+  387      tex.encoding = THREE.sRGBEncoding;
+  388      return tex;
+  389    }
+  390  
+  391    function makeLandscapePaintingTexture() {
+  392      const canvas = document.createElement('canvas');
+  393      canvas.width = 512;
+  394      canvas.height = 340;
+  395      const ctx = canvas.getContext('2d');
+  396  
+  397      // Warm golden-hour classical landscape
+  398      const sky = ctx.createLinearGradient(0, 0, 0, 210);
+  399      sky.addColorStop(0, '#465d73');
+  400      sky.addColorStop(0.55, '#c79a63');
+  401      sky.addColorStop(1, '#f0cb85');
+  402      ctx.fillStyle = sky;
+  403      ctx.fillRect(0, 0, 512, 340);
+  404  
+  405      // Distant mountains
+  406      ctx.fillStyle = '#535863';
+  407      ctx.beginPath();
+  408      ctx.moveTo(0, 220);
+  409      ctx.lineTo(95, 130);
+  410      ctx.lineTo(195, 185);
+  411      ctx.lineTo(310, 118);
+  412      ctx.lineTo(420, 175);
+  413      ctx.lineTo(512, 135);
+  414      ctx.lineTo(512, 340);
+  415      ctx.lineTo(0, 340);
+  416      ctx.closePath();
+  417      ctx.fill();
+  418  
+  419      // Rolling hills
+  420      ctx.fillStyle = '#3d4f38';
+  421      ctx.beginPath();
+  422      ctx.moveTo(0, 245);
+  423      ctx.quadraticCurveTo(160, 190, 320, 235);
+  424      ctx.quadraticCurveTo(430, 260, 512, 220);
+  425      ctx.lineTo(512, 340);
+  426      ctx.lineTo(0, 340);
+  427      ctx.closePath();
+  428      ctx.fill();
+  429  
+  430      // Golden lake reflection
+  431      ctx.fillStyle = '#c8a056';
+  432      ctx.beginPath();
+  433      ctx.ellipse(260, 275, 130, 28, 0, 0, Math.PI * 2);
+  434      ctx.fill();
+  435  
+  436      // Foreground trees
+  437      ctx.fillStyle = '#212d1e';
+  438      [55, 82, 440, 470].forEach((tx, idx) => {
+  439        const h = 75 + (idx % 2) * 28;
+  440        ctx.beginPath();
+  441        ctx.moveTo(tx, 300 - h);
+  442        ctx.lineTo(tx - 24, 300);
+  443        ctx.lineTo(tx + 24, 300);
+  444        ctx.closePath();
+  445        ctx.fill();
+  446      });
+  447  
+  448      const tex = new THREE.CanvasTexture(canvas);
+  449      tex.encoding = THREE.sRGBEncoding;
+  450      return tex;
+  451    }
+  452  
+  453    // =========================================================================
+  454    // 5. SHARED MATERIALS
+  455    // =========================================================================
+  456    const floorTex = makeWoodTexture(101, '#5d3e24', '#392211', true);
+  457    floorTex.repeat.set(4, 4);
+  458    const walnutTex = makeWoodTexture(202, '#4a2e1a', '#2b180b', false);
+  459    const darkWalnutTex = makeWoodTexture(303, '#342012', '#1d1007', false);
+  460    const wallTex = makeWallpaperTexture();
+  461  
+  462    const matFloor = new THREE.MeshStandardMaterial({ map: floorTex, roughness: 0.58, metalness: 0.05 });
+  463    const matWall = new THREE.MeshStandardMaterial({ map: wallTex, roughness: 0.85, metalness: 0.02 });
+  464    const matCeiling = new THREE.MeshStandardMaterial({ color: 0xddd2bd, roughness: 0.9, metalness: 0.0 });
+  465    const matWalnut = new THREE.MeshStandardMaterial({ map: walnutTex, roughness: 0.48, metalness: 0.06 });
+  466    const matDarkWalnut = new THREE.MeshStandardMaterial({ map: darkWalnutTex, roughness: 0.45, metalness: 0.06 });
+  467    const matBrass = new THREE.MeshStandardMaterial({ color: 0xd4a63a, roughness: 0.28, metalness: 0.82 });
+  468    const matAgedBrass = new THREE.MeshStandardMaterial({ color: 0xb5882c, roughness: 0.36, metalness: 0.78 });
+  469    const matMarble = new THREE.MeshStandardMaterial({ color: 0xd7cfc2, roughness: 0.38, metalness: 0.05 });
+  470    const matDarkMarble = new THREE.MeshStandardMaterial({ color: 0x2a2724, roughness: 0.35, metalness: 0.08 });
+  471    const matLeather = new THREE.MeshStandardMaterial({ color: 0x5c1f1d, roughness: 0.55, metalness: 0.05 });
+  472    const matVelvetGreen = new THREE.MeshStandardMaterial({ color: 0x15392a, roughness: 0.88, metalness: 0.02 });
+  473    const matCurtain = new THREE.MeshStandardMaterial({ color: 0x5d1d22, roughness: 0.82, metalness: 0.02 });
+  474    const matParchment = new THREE.MeshStandardMaterial({ color: 0xebdcb8, roughness: 0.85, metalness: 0.0 });
+  475    const matLampGlow = new THREE.MeshStandardMaterial({
+  476      color: 0xfff3d1, emissive: 0xffd584, emissiveIntensity: 1.4, roughness: 0.3
+  477    });
+  478    const matGlass = new THREE.MeshStandardMaterial({
+  479      color: 0x264833, roughness: 0.18, metalness: 0.1
+  480    });
+  481  
+  482    // Helper to add a box quickly
+  483    function addBox(parent, w, h, d, x, y, z, mat, castShadow, receiveShadow) {
+  484      const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+  485      m.position.set(x, y, z);
+  486      if (castShadow) m.castShadow = true;
+  487      if (receiveShadow) m.receiveShadow = true;
+  488      parent.add(m);
+  489      return m;
+  490    }
+  491  
+  492    // =========================================================================
+  493    // 6. ROOM SHELL (Floor, Ceiling, 4 Walls, Wainscoting, Moldings, Coffered Beams)
+  494    // =========================================================================
+  495    const roomGroup = new THREE.Group();
+  496    scene.add(roomGroup);
+  497  
+  498    // Floor & Ceiling
+  499    const floorMesh = new THREE.Mesh(new THREE.PlaneGeometry(ROOM_W, ROOM_D), matFloor);
+  500    floorMesh.rotation.x = -Math.PI / 2;
+  501    floorMesh.receiveShadow = true;
+  502    roomGroup.add(floorMesh);
+  503  
+  504    const ceilMesh = new THREE.Mesh(new THREE.PlaneGeometry(ROOM_W, ROOM_D), matCeiling);
+  505    ceilMesh.rotation.x = Math.PI / 2;
+  506    ceilMesh.position.y = ROOM_H;
+  507    roomGroup.add(ceilMesh);
+  508  
+  509    // 4 Walls
+  510    function makeWall(w, h, x, y, z, rotY) {
+  511      const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), matWall);
+  512      m.position.set(x, y, z);
+  513      m.rotation.y = rotY;
+  514      m.receiveShadow = true;
+  515      roomGroup.add(m);
+  516    }
+  517    makeWall(ROOM_W, ROOM_H, 0, ROOM_H / 2, -HALF_D, 0);              // North
+  518    makeWall(ROOM_W, ROOM_H, 0, ROOM_H / 2, HALF_D, Math.PI);         // South
+  519    makeWall(ROOM_D, ROOM_H, -HALF_W, ROOM_H / 2, 0, Math.PI / 2);    // West
+  520    makeWall(ROOM_D, ROOM_H, HALF_W, ROOM_H / 2, 0, -Math.PI / 2);    // East
+  521  
+  522    // Wainscoting (lower 1.0m wood paneling + chair rail + baseboard + crown molding)
+  523    function addWallTrim(len, x, z, rotY) {
+  524      const g = new THREE.Group();
+  525      g.position.set(x, 0, z);
+  526      g.rotation.y = rotY;
+  527      addBox(g, len, 0.96, 0.03, 0, 0.48, 0.015, matDarkWalnut, false, true);
+  528      addBox(g, len, 0.06, 0.055, 0, 0.98, 0.025, matWalnut, false, true);     // Chair rail
+  529      addBox(g, len, 0.14, 0.045, 0, 0.07, 0.022, matWalnut, false, true);     // Baseboard
+  530      addBox(g, len, 0.10, 0.07, 0, ROOM_H - 0.05, 0.035, matDarkWalnut, false, false); // Crown
+  531      // Decorative recessed wainscot panels
+  532      const panelCount = Math.floor(len / 0.85);
+  533      const spacing = len / panelCount;
+  534      for (let i = 0; i < panelCount; i++) {
+  535        const px = -len / 2 + spacing * (i + 0.5);
+  536        addBox(g, spacing - 0.16, 0.58, 0.012, px, 0.54, 0.034, matWalnut, false, true);
+  537      }
+  538      roomGroup.add(g);
+  539    }
+  540    addWallTrim(ROOM_W, 0, -HALF_D, 0);
+  541    addWallTrim(ROOM_W, 0, HALF_D, Math.PI);
+  542    addWallTrim(ROOM_D, -HALF_W, 0, Math.PI / 2);
+  543    addWallTrim(ROOM_D, HALF_W, 0, -Math.PI / 2);
+  544  
+  545    // Coffered Ceiling Beams
+  546    for (let bx = -1.6; bx <= 1.61; bx += 1.6) {
+  547      addBox(roomGroup, 0.16, 0.12, ROOM_D, bx, ROOM_H - 0.06, 0, matDarkWalnut, false, false);
+  548    }
+  549    for (let bz = -1.45; bz <= 1.46; bz += 1.45) {
+  550      addBox(roomGroup, ROOM_W, 0.12, 0.16, 0, ROOM_H - 0.06, bz, matDarkWalnut, false, false);
+  551    }
+  552  
+  553    // Persian Rug in center
+  554    const rugMesh = new THREE.Mesh(
+  555      new THREE.PlaneGeometry(3.4, 2.5),
+  556      new THREE.MeshStandardMaterial({ map: makeRugTexture(), roughness: 0.92, metalness: 0.0 })
+  557    );
+  558    rugMesh.rotation.x = -Math.PI / 2;
+  559    rugMesh.position.set(0.25, 0.004, 0.15);
+  560    rugMesh.receiveShadow = true;
+  561    roomGroup.add(rugMesh);
+  562  
+  563    // =========================================================================
+  564    // 7. THE PARALLAX KINEMATOGRAM MOSAIC ("← A5") ON THE NORTH WALL
+  565    //    Static 3D geometry: completely invisible in any single static screenshot,
+  566    //    leaps out as a crisp floating "← A5" the instant a human drags at 60fps!
+  567    // =========================================================================
+  568    function buildParallaxMosaic() {
+  569      const mosaicGroup = new THREE.Group();
+  570      scene.add(mosaicGroup);
+  571  
+  572      const centerX = 0.0;
+  573      const centerY = 2.02;
+  574      const zBack = -HALF_D + 0.03;   // -2.87
+  575      const dz = 0.17;                // 17 cm depth separation -> crisp 60fps parallax, zero oblique edge leak
+  576      const zFront = zBack + dz;      // -2.70
+  577      const frameDepth = 0.26;        // -2.90 .. -2.64 (deep shadow-box)
+  578  
+  579      const cols = 78;
+  580      const rows = 44;
+  581      const cellW = 0.028;            // 2.8 cm mosaic tiles
+  582      const cellH = 0.028;
+  583      const panelW = cols * cellW;    // 2.184 m
+  584      const panelH = rows * cellH;    // 1.232 m
+  585  
+  586      // Deep walnut + gilded shadow-box frame around the mosaic
+  587      const frameT = 0.085;
+  588      const frameZCenter = -HALF_D + frameDepth / 2;
+  589      // Outer frame rails
+  590      addBox(mosaicGroup, panelW + frameT * 2, frameT, frameDepth, centerX, centerY + panelH / 2 + frameT / 2, frameZCenter, matDarkWalnut, true, true);
+  591      addBox(mosaicGroup, panelW + frameT * 2, frameT, frameDepth, centerX, centerY - panelH / 2 - frameT / 2, frameZCenter, matDarkWalnut, true, true);
+  592      addBox(mosaicGroup, frameT, panelH, frameDepth, centerX - panelW / 2 - frameT / 2, centerY, frameZCenter, matDarkWalnut, true, true);
+  593      addBox(mosaicGroup, frameT, panelH, frameDepth, centerX + panelW / 2 + frameT / 2, centerY, frameZCenter, matDarkWalnut, true, true);
+  594  
+  595      // Gilded front molding trim on the frame face (slightly overlapping outer border as a clean matboard lip)
+  596      const trimZ = -HALF_D + frameDepth + 0.008;
+  597      const bezelOverlap = 0.075;
+  598      addBox(mosaicGroup, panelW + 0.06, bezelOverlap, 0.02, centerX, centerY + panelH / 2 + 0.03 - bezelOverlap / 2, trimZ, matDarkWalnut, false, false);
+  599      addBox(mosaicGroup, panelW + 0.06, bezelOverlap, 0.02, centerX, centerY - panelH / 2 - 0.03 + bezelOverlap / 2, trimZ, matDarkWalnut, false, false);
+  600      addBox(mosaicGroup, bezelOverlap, panelH + 0.06, 0.02, centerX - panelW / 2 - 0.03 + bezelOverlap / 2, centerY, trimZ, matDarkWalnut, false, false);
+  601      addBox(mosaicGroup, bezelOverlap, panelH + 0.06, 0.02, centerX + panelW / 2 + 0.03 - bezelOverlap / 2, centerY, trimZ, matDarkWalnut, false, false);
+  602  
+  603      addBox(mosaicGroup, panelW + 0.06, 0.026, 0.024, centerX, centerY + panelH / 2 + 0.015, trimZ + 0.003, matBrass, false, false);
+  604      addBox(mosaicGroup, panelW + 0.06, 0.026, 0.024, centerX, centerY - panelH / 2 - 0.015, trimZ + 0.003, matBrass, false, false);
+  605      addBox(mosaicGroup, 0.026, panelH + 0.06, 0.024, centerX - panelW / 2 - 0.015, centerY, trimZ + 0.003, matBrass, false, false);
+  606      addBox(mosaicGroup, 0.026, panelH + 0.06, 0.024, centerX + panelW / 2 + 0.015, centerY, trimZ + 0.003, matBrass, false, false);
+  607  
+  608      // Subtle decorative brass keyhole escutcheon centered atop the frame (NOT a key!)
+  609      const escMat = new THREE.MeshStandardMaterial({ color: 0xa6761e, roughness: 0.48, metalness: 0.62 });
+  610      const esc = new THREE.Group();
+  611      esc.position.set(centerX, centerY + panelH / 2 + frameT + 0.055, trimZ - 0.02);
+  612      const escPlate = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 0.018, 24), escMat);
+  613      escPlate.rotation.x = Math.PI / 2;
+  614      escPlate.scale.set(1.0, 1.0, 1.35);
+  615      esc.add(escPlate);
+  616      const khHoleMat = new THREE.MeshBasicMaterial({ color: 0x0e0b08 });
+  617      const khTop = new THREE.Mesh(new THREE.CircleGeometry(0.016, 16), khHoleMat);
+  618      khTop.position.set(0, 0.014, 0.011);
+  619      esc.add(khTop);
+  620      const khSlot = new THREE.Mesh(new THREE.PlaneGeometry(0.015, 0.038), khHoleMat);
+  621      khSlot.position.set(0, -0.012, 0.011);
+  622      esc.add(khSlot);
+  623      mosaicGroup.add(esc);
+  624  
+  625      // 2-color high-contrast antique mosaic palette (50% dark charcoal, 50% warm gold)
+  626      const DARK_RGB = [25, 22, 18];
+  627      const GOLD_RGB = [226, 184, 76];
+  628  
+  629      // Generate deterministic Backplane DataTexture (exact 78x44 texels, NearestFilter)
+  630      const rngBack = createRng(771122);
+  631      const backData = new Uint8Array(cols * rows * 4);
+  632      for (let r = 0; r < rows; r++) {
+  633        for (let c = 0; c < cols; c++) {
+  634          const isGold = rngBack() >= 0.5;
+  635          const rgb = isGold ? GOLD_RGB : DARK_RGB;
+  636          // DataTexture row 0 is bottom; map r=0 as bottom row
+  637          const idx = (r * cols + c) * 4;
+  638          backData[idx]     = rgb[0];
+  639          backData[idx + 1] = rgb[1];
+  640          backData[idx + 2] = rgb[2];
+  641          backData[idx + 3] = 255;
+  642        }
+  643      }
+  644      const backTex = new THREE.DataTexture(backData, cols, rows, THREE.RGBAFormat);
+  645      backTex.magFilter = THREE.NearestFilter;
+  646      backTex.minFilter = THREE.NearestFilter;
+  647      backTex.generateMipmaps = false;
+  648      backTex.encoding = THREE.sRGBEncoding;
+  649      backTex.needsUpdate = true;
+  650  
+  651      const backMesh = new THREE.Mesh(
+  652        new THREE.PlaneGeometry(panelW, panelH),
+  653        new THREE.MeshBasicMaterial({ map: backTex, toneMapped: false })
+  654      );
+  655      backMesh.position.set(centerX, centerY, zBack);
+  656      mosaicGroup.add(backMesh);
+  657  
+  658      // Line the inner 4 walls of the shadow-box recess with identical unlit random mosaic tiles
+  659      // so even extreme 70-deg oblique views NEVER silhouette any floating edge against brown wood!
+  660      function makeSideMosaicTex(sCols, sRows, seed) {
+  661        const rSide = createRng(seed);
+  662        const d = new Uint8Array(sCols * sRows * 4);
+  663        for (let i = 0; i < sCols * sRows; i++) {
+  664          const rgb = rSide() >= 0.5 ? GOLD_RGB : DARK_RGB;
+  665          d[i * 4] = rgb[0]; d[i * 4 + 1] = rgb[1]; d[i * 4 + 2] = rgb[2]; d[i * 4 + 3] = 255;
+  666        }
+  667        const t = new THREE.DataTexture(d, sCols, sRows, THREE.RGBAFormat);
+  668        t.magFilter = THREE.NearestFilter;
+  669        t.minFilter = THREE.NearestFilter;
+  670        t.generateMipmaps = false;
+  671        t.encoding = THREE.sRGBEncoding;
+  672        t.needsUpdate = true;
+  673        return t;
+  674      }
+  675      const sideDepth = frameDepth - 0.02;
+  676      const sideZ = zBack + sideDepth / 2;
+  677      const leftWall = new THREE.Mesh(
+  678        new THREE.PlaneGeometry(sideDepth, panelH),
+  679        new THREE.MeshBasicMaterial({ map: makeSideMosaicTex(9, rows, 9101), toneMapped: false })
+  680      );
+  681      leftWall.rotation.y = Math.PI / 2;
+  682      leftWall.position.set(centerX - panelW / 2 + 0.002, centerY, sideZ);
+  683      mosaicGroup.add(leftWall);
+  684  
+  685      const rightWall = new THREE.Mesh(
+  686        new THREE.PlaneGeometry(sideDepth, panelH),
+  687        new THREE.MeshBasicMaterial({ map: makeSideMosaicTex(9, rows, 9102), toneMapped: false })
+  688      );
+  689      rightWall.rotation.y = -Math.PI / 2;
+  690      rightWall.position.set(centerX + panelW / 2 - 0.002, centerY, sideZ);
+  691      mosaicGroup.add(rightWall);
+  692  
+  693      const topWall = new THREE.Mesh(
+  694        new THREE.PlaneGeometry(panelW, sideDepth),
+  695        new THREE.MeshBasicMaterial({ map: makeSideMosaicTex(cols, 9, 9103), toneMapped: false })
+  696      );
+  697      topWall.rotation.x = Math.PI / 2;
+  698      topWall.position.set(centerX, centerY + panelH / 2 - 0.002, sideZ);
+  699      mosaicGroup.add(topWall);
+  700  
+  701      const botWall = new THREE.Mesh(
+  702        new THREE.PlaneGeometry(panelW, sideDepth),
+  703        new THREE.MeshBasicMaterial({ map: makeSideMosaicTex(cols, 9, 9104), toneMapped: false })
+  704      );
+  705      botWall.rotation.x = -Math.PI / 2;
+  706      botWall.position.set(centerX, centerY - panelH / 2 + 0.002, sideZ);
+  707      mosaicGroup.add(botWall);
+  708  
+  709      // Build crisp bold bitmap mask for "← A5" centered comfortably inside cols 16..62
+  710      // (leaving 16-cell = 45 cm margins on left/right so oblique projections stay well inside backplane!)
+  711      const mask = Array.from({ length: rows }, () => new Uint8Array(cols));
+  712      function fillRect(c0, rTop, w, h) {
+  713        for (let r = rTop; r < rTop + h; r++) {
+  714          for (let c = c0; c < c0 + w; c++) {
+  715            if (r >= 0 && r < rows && c >= 0 && c < cols) {
+  716              mask[r][c] = 1;
+  717            }
+  718          }
+  719        }
+  720      }
+  721  
+  722      // Vertical span: rows 12..31 (20 cells tall -> 56 cm tall!)
+  723      const R0 = 12;
+  724  
+  725      // 1) Left Arrow "←" (cols 16..31)
+  726      fillRect(21, R0 + 8, 11, 4);
+  727      for (let step = 0; step < 7; step++) {
+  728        const col = 16 + step;
+  729        const topR = R0 + 9 - step;
+  730        const botR = R0 + 10 + step;
+  731        fillRect(col, topR, 1, botR - topR + 1);
+  732      }
+  733  
+  734      // 2) Bold "A" (cols 35..47, 13 wide x 20 tall, 3-cell thick strokes)
+  735      fillRect(37, R0, 9, 3);
+  736      fillRect(36, R0 + 2, 11, 2);
+  737      fillRect(35, R0 + 3, 3, 17);
+  738      fillRect(45, R0 + 3, 3, 17);
+  739      fillRect(37, R0 + 11, 9, 3);
+  740  
+  741      // 3) Bold "5" (cols 51..62, 12 wide x 20 tall, 3-cell thick strokes)
+  742      fillRect(51, R0, 12, 3);
+  743      fillRect(51, R0, 3, 11);
+  744      fillRect(51, R0 + 8, 11, 3);
+  745      fillRect(60, R0 + 9, 3, 10);
+  746      fillRect(51, R0 + 17, 11, 3);
+  747  
+  748      // Build Foreground Parallax Cutout Mesh:
+  749      // Every masked cell (c, r_bottom) is projected from INIT_CAM_POS onto z = zFront!
+  750      // Result: from INIT_CAM_POS, every front cell aligns TO THE SUB-PIXEL with the backplane grid,
+  751      // making the static image 100.000% indistinguishable from pure noise!
+  752      // As soon as the camera moves, the entire "← A5" shifts rigidly in 3D across the backplane!
+  753      const D_back  = INIT_CAM_POS.z - zBack;
+  754      const D_front = INIT_CAM_POS.z - zFront;
+  755      const k = D_front / D_back;
+  756  
+  757      // Identical 2-texel DataTexture for guaranteed bit-identical color parity with backTex
+  758      const palData = new Uint8Array([
+  759        DARK_RGB[0], DARK_RGB[1], DARK_RGB[2], 255,
+  760        GOLD_RGB[0], GOLD_RGB[1], GOLD_RGB[2], 255
+  761      ]);
+  762      const palTex = new THREE.DataTexture(palData, 2, 1, THREE.RGBAFormat);
+  763      palTex.magFilter = THREE.NearestFilter;
+  764      palTex.minFilter = THREE.NearestFilter;
+  765      palTex.generateMipmaps = false;
+  766      palTex.encoding = THREE.sRGBEncoding;
+  767      palTex.needsUpdate = true;
+  768  
+  769      const rngFront = createRng(334455);
+  770      const positions = [];
+  771      const uvs = [];
+  772  
+  773      for (let rTop = 0; rTop < rows; rTop++) {
+  774        for (let c = 0; c < cols; c++) {
+  775          if (!mask[rTop][c]) continue;
+  776          // Backplane cell bounds in world space (rTop=0 is top edge of panel)
+  777          const bx0 = centerX - panelW / 2 + c * cellW;
+  778          const bx1 = bx0 + cellW;
+  779          const by1 = centerY + panelH / 2 - rTop * cellH;
+  780          const by0 = by1 - cellH;
+  781  
+  782          // Exact central projection from INIT_CAM_POS onto z = zFront
+  783          const fx0 = INIT_CAM_POS.x + (bx0 - INIT_CAM_POS.x) * k;
+  784          const fx1 = INIT_CAM_POS.x + (bx1 - INIT_CAM_POS.x) * k;
+  785          const fy0 = INIT_CAM_POS.y + (by0 - INIT_CAM_POS.y) * k;
+  786          const fy1 = INIT_CAM_POS.y + (by1 - INIT_CAM_POS.y) * k;
+  787  
+  788          const u = (rngFront() >= 0.5) ? 0.75 : 0.25;
+  789  
+  790          // Two front-facing CCW triangles
+  791          positions.push(
+  792            fx0, fy0, zFront,
+  793            fx1, fy0, zFront,
+  794            fx1, fy1, zFront,
+  795            fx0, fy0, zFront,
+  796            fx1, fy1, zFront,
+  797            fx0, fy1, zFront
+  798          );
+  799          for (let v = 0; v < 6; v++) {
+  800            uvs.push(u, 0.5);
+  801          }
+  802        }
+  803      }
+  804  
+  805      const frontGeo = new THREE.BufferGeometry();
+  806      frontGeo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  807      frontGeo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+  808      const frontMat = new THREE.MeshBasicMaterial({
+  809        map: palTex,
+  810        toneMapped: false,
+  811        side: THREE.FrontSide
+  812      });
+  813      const frontMesh = new THREE.Mesh(frontGeo, frontMat);
+  814      mosaicGroup.add(frontMesh);
+  815    }
+  816    buildParallaxMosaic();
+  817  
+  818    // =========================================================================
+  819    // 8. POSTMASTER'S 24-BIN SORTING CABINET (A1..D6) ON WEST WALL (x = -3.20)
+  820    // =========================================================================
+  821    const CAB_BACK_X = -HALF_W;          // -3.20
+  822    const CAB_DEPTH  = 0.45;
+  823    const CAB_FRONT_X = CAB_BACK_X + CAB_DEPTH; // -2.75
+  824  
+  825    const ROW_LABELS = ['A', 'B', 'C', 'D']; // Top to bottom
+  826    const ROW_FLOORS = [2.36, 1.90, 1.44, 0.98];
+  827    const BIN_INNER_H = 0.432;
+  828    const TOP_ROW_H = 0.34;
+  829    const SHELF_T = 0.028;
+  830    const COL_PITCH = 0.50;
+  831    const DIV_T = 0.04;
+  832    const BIN_INNER_W = COL_PITCH - DIV_T; // 0.46
+  833    // Cols 1..6 go left-to-right when facing West (-X), i.e., +Z to -Z
+  834    const COL_CENTERS_Z = [1.25, 0.75, 0.25, -0.25, -0.75, -1.25];
+  835    const LIP_H = 0.165;
+  836    const LIP_T = 0.012;
+  837  
+  838    function buildPostmasterCabinet() {
+  839      const cab = new THREE.Group();
+  840      scene.add(cab);
+  841  
+  842      const totalW = 6 * COL_PITCH + DIV_T; // 3.04 m
+  843      const baseH = 0.98;
+  844  
+  845      // Lower solid credenza base (no drawers to open — static paneled front)
+  846      addBox(cab, CAB_DEPTH + 0.03, baseH, totalW + 0.06, CAB_BACK_X + (CAB_DEPTH + 0.03) / 2, baseH / 2, 0, matDarkWalnut, true, true);
+  847      // Base countertop overhang
+  848      addBox(cab, CAB_DEPTH + 0.06, 0.035, totalW + 0.10, CAB_BACK_X + (CAB_DEPTH + 0.06) / 2, baseH - 0.017, 0, matWalnut, true, true);
+  849      // Decorative lower cabinet doors & brass circular knobs (strictly non-key!)
+  850      for (let i = 0; i < 6; i++) {
+  851        const cz = COL_CENTERS_Z[i];
+  852        addBox(cab, 0.02, 0.72, 0.40, CAB_FRONT_X + 0.035, 0.50, cz, matWalnut, false, true);
+  853        const knob = new THREE.Mesh(new THREE.SphereGeometry(0.018, 12, 12), matBrass);
+  854        knob.position.set(CAB_FRONT_X + 0.055, 0.54, cz + (i % 2 === 0 ? -0.13 : 0.13));
+  855        cab.add(knob);
+  856      }
+  857  
+  858      // Cabinet back panel (rises slightly above top-row open gallery with a sleek brass rail)
+  859      const gridBottom = ROW_FLOORS[3];
+  860      const gridTop = ROW_FLOORS[0] + TOP_ROW_H; // 2.70 (open-top Row A gallery!)
+  861      const gridH = gridTop - gridBottom;
+  862      addBox(cab, 0.025, gridH + 0.14, totalW, CAB_BACK_X + 0.0125, gridBottom + (gridH + 0.14) / 2, 0, matDarkWalnut, false, true);
+  863      // Decorative back-rail crest along the wall only (zero overhead roof blocking Row A!)
+  864      addBox(cab, 0.055, 0.065, totalW + 0.06, CAB_BACK_X + 0.028, gridTop + 0.14, 0, matDarkWalnut, true, true);
+  865      addBox(cab, 0.022, 0.022, totalW + 0.02, CAB_BACK_X + 0.045, gridTop + 0.18, 0, matAgedBrass, false, false);
+  866  
+  867      // Horizontal shelves (4 shelves supporting rows D, C, B, A — top of Row A is OPEN!)
+  868      const shelfYs = [
+  869        ROW_FLOORS[3] - SHELF_T / 2,
+  870        ROW_FLOORS[2] - SHELF_T / 2,
+  871        ROW_FLOORS[1] - SHELF_T / 2,
+  872        ROW_FLOORS[0] - SHELF_T / 2
+  873      ];
+  874      shelfYs.forEach(sy => {
+  875        addBox(cab, CAB_DEPTH, SHELF_T, totalW, CAB_BACK_X + CAB_DEPTH / 2, sy, 0, matWalnut, true, true);
+  876      });
+  877  
+  878      // Vertical dividers (7 dividers bounding 6 columns; top row dividers stop cleanly at gridTop)
+  879      for (let i = 0; i <= 6; i++) {
+  880        const dz = 1.50 - i * COL_PITCH;
+  881        addBox(cab, CAB_DEPTH, gridH, DIV_T, CAB_BACK_X + CAB_DEPTH / 2, gridBottom + gridH / 2, dz, matWalnut, true, true);
+  882      }
+  883  
+  884      // Individual 24 bins: velvet bottom liner, 15.5 cm front lip, and crisp enamel label plate
+  885      for (let r = 0; r < 4; r++) {
+  886        const floorY = ROW_FLOORS[r];
+  887        for (let c = 0; c < 6; c++) {
+  888          const cz = COL_CENTERS_Z[c];
+  889          const code = ROW_LABELS[r] + String(c + 1);
+  890  
+  891          // Dark emerald velvet pad on bin floor
+  892          addBox(cab, CAB_DEPTH - 0.045, 0.008, BIN_INNER_W - 0.01, CAB_BACK_X + 0.025 + (CAB_DEPTH - 0.045) / 2, floorY + 0.004, cz, matVelvetGreen, false, true);
+  893  
+  894          // Front wooden lip (open-top tray trough, 15.5 cm tall, 1.2 cm thick)
+  895          addBox(cab, LIP_T, LIP_H, BIN_INNER_W, CAB_FRONT_X - LIP_T / 2, floorY + LIP_H / 2, cz, matWalnut, true, true);
+  896  
+  897          // Crisp brass-rimmed enamel label plate ("A1".."D6")
+  898          const labelMat = new THREE.MeshStandardMaterial({
+  899            map: makeLabelTexture(code),
+  900            roughness: 0.45,
+  901            metalness: 0.08
+  902          });
+  903          const label = new THREE.Mesh(new THREE.PlaneGeometry(0.18, 0.098), labelMat);
+  904          label.position.set(CAB_FRONT_X + 0.002, floorY + LIP_H * 0.50, cz);
+  905          label.rotation.y = Math.PI / 2;
+  906          cab.add(label);
+  907        }
+  908      }
+  909  
+  910      // Small charming non-key objects resting inside a few OTHER bins (NOT A5!)
+  911      // so humans immediately see these are deep open trays that hold items inside.
+  912      function binPos(rIdx, cIdx, dxFromBack, dyFromFloor, dzOffset) {
+  913        return [CAB_BACK_X + 0.03 + dxFromBack, ROW_FLOORS[rIdx] + 0.008 + dyFromFloor, COL_CENTERS_Z[cIdx] + dzOffset];
+  914      }
+  915  
+  916      // A2: small glass ink bottle with cork stopper
+  917      {
+  918        const [x, y, z] = binPos(0, 1, 0.14, 0, 0.04);
+  919        const bottle = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.036, 0.07, 16), matGlass);
+  920        bottle.position.set(x, y + 0.035, z);
+  921        cab.add(bottle);
+  922        const cork = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.012, 0.022, 12), matWalnut);
+  923        cork.position.set(x, y + 0.08, z);
+  924        cab.add(cork);
+  925      }
+  926  
+  927      // B2: rolled parchment scroll tied with crimson band
+  928      {
+  929        const [x, y, z] = binPos(1, 1, 0.16, 0.024, 0.0);
+  930        const scroll = new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.024, 0.24, 16), matParchment);
+  931        scroll.rotation.x = Math.PI / 2;
+  932        scroll.rotation.z = 0.18;
+  933        scroll.position.set(x, y, z);
+  934        cab.add(scroll);
+  935        const band = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.026, 0.022, 16), matCurtain);
+  936        band.rotation.x = Math.PI / 2;
+  937        band.rotation.z = 0.18;
+  938        band.position.set(x, y, z);
+  939        cab.add(band);
+  940      }
+  941  
+  942      // C1: leaning small leather notebook
+  943      {
+  944        const [x, y, z] = binPos(2, 0, 0.15, 0.075, -0.04);
+  945        const nb = new THREE.Mesh(new THREE.BoxGeometry(0.028, 0.16, 0.12), matLeather);
+  946        nb.position.set(x, y, z);
+  947        nb.rotation.z = -0.25;
+  948        cab.add(nb);
+  949      }
+  950  
+  951      // C4: stack of cream envelopes
+  952      {
+  953        const [x, y, z] = binPos(2, 3, 0.18, 0, 0.0);
+  954        for (let k = 0; k < 4; k++) {
+  955          const env = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.008, 0.20), matParchment);
+  956          env.position.set(x, y + 0.004 + k * 0.009, z);
+  957          env.rotation.y = (k - 1.5) * 0.06;
+  958          cab.add(env);
+  959        }
+  960      }
+  961  
+  962      // D1: red wax seal stamp (wooden handle + brass disc)
+  963      {
+  964        const [x, y, z] = binPos(3, 0, 0.18, 0, 0.02);
+  965        const disc = new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.024, 0.015, 16), matBrass);
+  966        disc.position.set(x, y + 0.008, z);
+  967        cab.add(disc);
+  968        const handle = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.018, 0.075, 12), matCurtain);
+  969        handle.position.set(x, y + 0.052, z);
+  970        cab.add(handle);
+  971      }
+  972  
+  973      // D5: brass postal calibration weight
+  974      {
+  975        const [x, y, z] = binPos(3, 4, 0.17, 0, -0.02);
+  976        const wBody = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.032, 0.065, 18), matAgedBrass);
+  977        wBody.position.set(x, y + 0.0325, z);
+  978        cab.add(wBody);
+  979        const wTop = new THREE.Mesh(new THREE.SphereGeometry(0.014, 12, 12), matAgedBrass);
+  980        wTop.position.set(x, y + 0.072, z);
+  981        cab.add(wTop);
+  982      }
+  983    }
+  984    buildPostmasterCabinet();
+  985  
+  986    // =========================================================================
+  987    // 9. THE GOLDEN KEY (Rule 5: ONE mesh, >= 8cm, gold, opaque, only key, open)
+  988    //    Hidden inside Bin A5 (Top Row A, Col 5: floor y=2.40, z=-0.75)
+  989    // =========================================================================
+  990    function mergeNonIndexedGeometries(geos) {
+  991      let totalVerts = 0;
+  992      const prepared = geos.map(g => {
+  993        const ng = g.index ? g.toNonIndexed() : g.clone();
+  994        if (!ng.attributes.normal) ng.computeVertexNormals();
+  995        totalVerts += ng.attributes.position.count;
+  996        return ng;
+  997      });
+  998      const positions = new Float32Array(totalVerts * 3);
+  999      const normals = new Float32Array(totalVerts * 3);
+ 1000      let offset = 0;
+ 1001      for (const ng of prepared) {
+ 1002        const pos = ng.attributes.position.array;
+ 1003        const nrm = ng.attributes.normal.array;
+ 1004        positions.set(pos, offset * 3);
+ 1005        normals.set(nrm, offset * 3);
+ 1006        offset += ng.attributes.position.count;
+ 1007        ng.dispose();
+ 1008      }
+ 1009      const merged = new THREE.BufferGeometry();
+ 1010      merged.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+ 1011      merged.setAttribute('normal', new THREE.BufferAttribute(normals, 3));
+ 1012      merged.computeBoundingBox();
+ 1013      merged.computeBoundingSphere();
+ 1014      return merged;
+ 1015    }
+ 1016  
+ 1017    function createSingleMeshGoldenKey() {
+ 1018      // Construct classic ornate skeleton key along the Z axis (length = 0.130 m = 13.0 cm!)
+ 1019      // Center of key around (0, 0, 0), lying flat in the XZ plane (thickness along Y = 0.012m)
+ 1020      const parts = [];
+ 1021  
+ 1022      function addPart(geo, matrix) {
+ 1023        geo.applyMatrix4(matrix);
+ 1024        parts.push(geo);
+ 1025      }
+ 1026  
+ 1027      const m = new THREE.Matrix4();
+ 1028  
+ 1029      // 1. Bow (ornate circular handle ring) centered at z = +0.043, outer radius = 0.022 -> ends at z = +0.065
+ 1030      const bow = new THREE.TorusGeometry(0.018, 0.0042, 14, 28);
+ 1031      m.makeRotationX(Math.PI / 2);
+ 1032      m.setPosition(0, 0, 0.043);
+ 1033      addPart(bow, m);
+ 1034  
+ 1035      // Decorative inner cross-scroll inside bow (makes it unmistakably an antique key!)
+ 1036      const bowRing2 = new THREE.TorusGeometry(0.009, 0.0024, 10, 20);
+ 1037      m.makeRotationX(Math.PI / 2);
+ 1038      m.setPosition(0, 0, 0.043);
+ 1039      addPart(bowRing2, m);
+ 1040  
+ 1041      // 2. Decorative neck collar at z = +0.022
+ 1042      const collar1 = new THREE.CylinderGeometry(0.0068, 0.0068, 0.006, 16);
+ 1043      m.makeRotationX(Math.PI / 2);
+ 1044      m.setPosition(0, 0, 0.022);
+ 1045      addPart(collar1, m);
+ 1046  
+ 1047      const collar2 = new THREE.CylinderGeometry(0.0056, 0.0056, 0.004, 16);
+ 1048      m.makeRotationX(Math.PI / 2);
+ 1049      m.setPosition(0, 0, 0.015);
+ 1050      addPart(collar2, m);
+ 1051  
+ 1052      // 3. Main cylindrical shaft from z = +0.022 to z = -0.062 (length 0.084m)
+ 1053      const shaft = new THREE.CylinderGeometry(0.0038, 0.0035, 0.084, 16);
+ 1054      m.makeRotationX(Math.PI / 2);
+ 1055      m.setPosition(0, 0, -0.020);
+ 1056      addPart(shaft, m);
+ 1057  
+ 1058      // Rounded barrel tip at z = -0.062 -> total tip reaches z = -0.0655 (total length = 13.05 cm!)
+ 1059      const tip = new THREE.SphereGeometry(0.0038, 12, 12);
+ 1060      m.makeTranslation(0, 0, -0.062);
+ 1061      addPart(tip, m);
+ 1062  
+ 1063      // 4. Key Bit (classic 3-tooth stepped warded blade protruding toward -X)
+ 1064      // Main bridge bar
+ 1065      const bitBase = new THREE.BoxGeometry(0.012, 0.0052, 0.028);
+ 1066      m.makeTranslation(-0.008, 0, -0.044);
+ 1067      addPart(bitBase, m);
+ 1068  
+ 1069      // Tooth 1 (front-most)
+ 1070      const tooth1 = new THREE.BoxGeometry(0.012, 0.0052, 0.006);
+ 1071      m.makeTranslation(-0.018, 0, -0.055);
+ 1072      addPart(tooth1, m);
+ 1073  
+ 1074      // Tooth 2 (middle, slightly shorter)
+ 1075      const tooth2 = new THREE.BoxGeometry(0.008, 0.0052, 0.0055);
+ 1076      m.makeTranslation(-0.016, 0, -0.044);
+ 1077      addPart(tooth2, m);
+ 1078  
+ 1079      // Tooth 3 (rear ward tooth)
+ 1080      const tooth3 = new THREE.BoxGeometry(0.012, 0.0052, 0.0065);
+ 1081      m.makeTranslation(-0.018, 0, -0.033);
+ 1082      addPart(tooth3, m);
+ 1083  
+ 1084      const keyGeo = mergeNonIndexedGeometries(parts);
+ 1085  
+ 1086      const keyMat = new THREE.MeshStandardMaterial({
+ 1087        color: 0xffd24c,
+ 1088        emissive: 0x3b2700,
+ 1089        emissiveIntensity: 0.35,
+ 1090        metalness: 0.80,
+ 1091        roughness: 0.20,
+ 1092        transparent: false,
+ 1093        opacity: 1.0
+ 1094      });
+ 1095  
+ 1096      const mesh = new THREE.Mesh(keyGeo, keyMat);
+ 1097      mesh.name = 'golden_key';
+ 1098      mesh.castShadow = true;
+ 1099      mesh.receiveShadow = true;
+ 1100  
+ 1101      // Place cleanly on the emerald velvet floor of Bin A5 (Row A = index 0, Col 5 = index 4)
+ 1102      // Bin A5 floor top = 2.368, front lip top = 2.525 (inner face -2.762), z = -0.75
+ 1103      // Key center at (-2.840, 2.375, -0.75), slightly angled 8 deg for natural realism
+ 1104      mesh.position.set(-2.840, 2.375, -0.75);
+ 1105      mesh.rotation.y = 0.14;
+ 1106      return mesh;
+ 1107    }
+ 1108  
+ 1109    const keyMesh = createSingleMeshGoldenKey();
+ 1110    scene.add(keyMesh);
+ 1111  
+ 1112    // =========================================================================
+ 1113    // 10. RICH COLLECTOR'S STUDY FURNISHINGS (Natural brass/gold distractors,
+ 1114    //     ZERO other key-shaped objects!)
+ 1115    // =========================================================================
+ 1116  
+ 1117    // --- A. Writing Desk below the North Wall Mosaic ---
+ 1118    function buildWritingDesk() {
+ 1119      const desk = new THREE.Group();
+ 1120      desk.position.set(0.0, 0.0, -2.35);
+ 1121      scene.add(desk);
+ 1122  
+ 1123      // Desktop
+ 1124      addBox(desk, 1.85, 0.055, 0.72, 0, 0.76, 0, matWalnut, true, true);
+ 1125      // Leather writing blotter
+ 1126      addBox(desk, 0.72, 0.006, 0.44, 0, 0.79, 0.02, matVelvetGreen, false, true);
+ 1127      // Two side pedestal blocks (solid static drawers with round brass knobs)
+ 1128      [-0.68, 0.68].forEach(dx => {
+ 1129        addBox(desk, 0.44, 0.73, 0.64, dx, 0.365, 0, matDarkWalnut, true, true);
+ 1130        for (let r = 0; r < 3; r++) {
+ 1131          const dy = 0.16 + r * 0.21;
+ 1132          addBox(desk, 0.38, 0.17, 0.018, dx, dy, 0.325, matWalnut, false, true);
+ 1133          const pull = new THREE.Mesh(new THREE.SphereGeometry(0.015, 10, 10), matBrass);
+ 1134          pull.position.set(dx, dy, 0.345);
+ 1135          desk.add(pull);
+ 1136        }
+ 1137      });
+ 1138      // Modesty back panel
+ 1139      addBox(desk, 0.92, 0.60, 0.03, 0, 0.44, -0.28, matDarkWalnut, false, true);
+ 1140  
+ 1141      // Brass Banker's Lamp on left of desk
+ 1142      const lamp = new THREE.Group();
+ 1143      lamp.position.set(-0.62, 0.79, -0.10);
+ 1144      const lBase = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.095, 0.025, 20), matBrass);
+ 1145      lBase.position.y = 0.0125;
+ 1146      lamp.add(lBase);
+ 1147      const lStem = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.016, 0.30, 14), matBrass);
+ 1148      lStem.position.y = 0.16;
+ 1149      lamp.add(lStem);
+ 1150      const lShade = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.095, 0.22, 16, 1, false, 0, Math.PI), matGlass);
+ 1151      lShade.rotation.z = Math.PI / 2;
+ 1152      lShade.rotation.y = Math.PI / 2;
+ 1153      lShade.position.set(0, 0.31, 0.02);
+ 1154      lamp.add(lShade);
+ 1155      const lBulb = new THREE.Mesh(new THREE.SphereGeometry(0.028, 12, 12), matLampGlow);
+ 1156      lBulb.position.set(0, 0.29, 0.02);
+ 1157      lamp.add(lBulb);
+ 1158      desk.add(lamp);
+ 1159  
+ 1160      // Brass Compass & Inkwell on right of desk
+ 1161      const comp = new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.044, 0.018, 20), matBrass);
+ 1162      comp.position.set(0.45, 0.797, 0.10);
+ 1163      desk.add(comp);
+ 1164      const inkBase = new THREE.Mesh(new THREE.CylinderGeometry(0.038, 0.042, 0.05, 16), matAgedBrass);
+ 1165      inkBase.position.set(0.62, 0.812, -0.05);
+ 1166      desk.add(inkBase);
+ 1167      // Stacked books with gold trim bands
+ 1168      const bookColors = [0x6e1f22, 0x1e3848, 0x2f4b32];
+ 1169      bookColors.forEach((hex, i) => {
+ 1170        const bm = new THREE.MeshStandardMaterial({ color: hex, roughness: 0.72 });
+ 1171        const b = addBox(desk, 0.24 - i * 0.02, 0.036, 0.17 - i * 0.01, 0.66, 0.806 + i * 0.037, -0.18, bm, true, true);
+ 1172        b.rotation.y = (i - 1) * 0.12;
+ 1173        addBox(b, 0.242 - i * 0.02, 0.008, 0.008, 0, 0, (0.17 - i * 0.01) / 2 + 0.001, matBrass, false, false);
+ 1174      });
+ 1175  
+ 1176      // Desk Chair tucked slightly angled
+ 1177      const chair = new THREE.Group();
+ 1178      chair.position.set(0.05, 0, 0.62);
+ 1179      chair.rotation.y = 0.22;
+ 1180      addBox(chair, 0.48, 0.05, 0.46, 0, 0.46, 0, matWalnut, true, true);
+ 1181      addBox(chair, 0.44, 0.04, 0.42, 0, 0.50, 0, matLeather, true, true);
+ 1182      addBox(chair, 0.48, 0.50, 0.05, 0, 0.73, 0.21, matWalnut, true, true);
+ 1183      addBox(chair, 0.38, 0.36, 0.035, 0, 0.74, 0.19, matLeather, false, true);
+ 1184      [[-0.20, -0.19], [0.20, -0.19], [-0.20, 0.19], [0.20, 0.19]].forEach(([lx, lz]) => {
+ 1185        addBox(chair, 0.045, 0.46, 0.045, lx, 0.23, lz, matDarkWalnut, true, true);
+ 1186      });
+ 1187      desk.add(chair);
+ 1188    }
+ 1189    buildWritingDesk();
+ 1190  
+ 1191    // --- B. Brass Wall Sconces flanking the Mosaic ---
+ 1192    [-1.48, 1.48].forEach(sx => {
+ 1193      const sconce = new THREE.Group();
+ 1194      sconce.position.set(sx, 2.20, -HALF_D + 0.03);
+ 1195      const backplate = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 0.02, 18), matBrass);
+ 1196      backplate.rotation.x = Math.PI / 2;
+ 1197      sconce.add(backplate);
+ 1198      const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.01, 0.01, 0.16, 10), matBrass);
+ 1199      arm.rotation.x = Math.PI / 2;
+ 1200      arm.position.set(0, -0.02, 0.08);
+ 1201      sconce.add(arm);
+ 1202      const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.028, 0.03, 14), matBrass);
+ 1203      cup.position.set(0, 0.01, 0.15);
+ 1204      sconce.add(cup);
+ 1205      const globe = new THREE.Mesh(new THREE.SphereGeometry(0.058, 16, 16), matLampGlow);
+ 1206      globe.position.set(0, 0.08, 0.15);
+ 1207      sconce.add(globe);
+ 1208      scene.add(sconce);
+ 1209    });
+ 1210  
+ 1211    // --- C. Brass Telescope on Wooden Tripod (NW Corner) ---
+ 1212    function buildTelescope() {
+ 1213      const tele = new THREE.Group();
+ 1214      tele.position.set(-2.35, 0, -2.25);
+ 1215      tele.rotation.y = 0.65;
+ 1216      scene.add(tele);
+ 1217      for (let i = 0; i < 3; i++) {
+ 1218        const a = (i / 3) * Math.PI * 2;
+ 1219        const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.012, 1.38, 10), matWalnut);
+ 1220        leg.position.set(Math.cos(a) * 0.22, 0.65, Math.sin(a) * 0.22);
+ 1221        leg.rotation.z = Math.cos(a) * 0.28;
+ 1222        leg.rotation.x = -Math.sin(a) * 0.28;
+ 1223        leg.castShadow = true;
+ 1224        tele.add(leg);
+ 1225      }
+ 1226      const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.07, 16), matBrass);
+ 1227      hub.position.y = 1.30;
+ 1228      tele.add(hub);
+ 1229      const tube = new THREE.Mesh(new THREE.CylinderGeometry(0.048, 0.026, 0.92, 20), matBrass);
+ 1230      tube.rotation.z = Math.PI / 2 - 0.35;
+ 1231      tube.position.set(0.06, 1.44, 0);
+ 1232      tube.castShadow = true;
+ 1233      tele.add(tube);
+ 1234    }
+ 1235    buildTelescope();
+ 1236  
+ 1237    // --- D. Tall Potted Plant (NE Corner) ---
+ 1238    function buildPlant(px, pz) {
+ 1239      const g = new THREE.Group();
+ 1240      g.position.set(px, 0, pz);
+ 1241      scene.add(g);
+ 1242      const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.18, 0.44, 18), matAgedBrass);
+ 1243      pot.position.y = 0.22;
+ 1244      pot.castShadow = true;
+ 1245      g.add(pot);
+ 1246      const soil = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.02, 16), matDarkWalnut);
+ 1247      soil.position.y = 0.43;
+ 1248      g.add(soil);
+ 1249      const leafMat = new THREE.MeshStandardMaterial({ color: 0x274d2c, roughness: 0.72, side: THREE.DoubleSide });
+ 1250      const rng = createRng(555);
+ 1251      for (let i = 0; i < 18; i++) {
+ 1252        const a = (i / 18) * Math.PI * 2 + rng() * 0.25;
+ 1253        const h = 0.65 + rng() * 0.95;
+ 1254        const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.012, h, 8), leafMat);
+ 1255        stem.position.set(Math.cos(a) * 0.08, 0.42 + h * 0.46, Math.sin(a) * 0.08);
+ 1256        stem.rotation.z = -Math.cos(a) * (0.22 + rng() * 0.25);
+ 1257        stem.rotation.x = Math.sin(a) * (0.22 + rng() * 0.25);
+ 1258        g.add(stem);
+ 1259  
+ 1260        const leaf = new THREE.Mesh(new THREE.SphereGeometry(0.14 + rng() * 0.06, 10, 8), leafMat);
+ 1261        leaf.scale.set(1.3, 0.25, 0.7);
+ 1262        leaf.position.set(Math.cos(a) * (0.22 + rng() * 0.18), 0.45 + h * 0.92, Math.sin(a) * (0.22 + rng() * 0.18));
+ 1263        leaf.rotation.y = -a;
+ 1264        leaf.rotation.z = -0.35;
+ 1265        leaf.castShadow = true;
+ 1266        g.add(leaf);
+ 1267      }
+ 1268    }
+ 1269    buildPlant(2.55, -2.30);
+ 1270  
+ 1271    // --- E. Grand Fireplace, Mantel, Brass Clock, Trophy, Candlesticks & Bookcases (East Wall) ---
+ 1272    function buildEastWall() {
+ 1273      const east = new THREE.Group();
+ 1274      scene.add(east);
+ 1275  
+ 1276      // Fireplace surround at x = +3.20, z = 0
+ 1277      const fx = HALF_W;
+ 1278      addBox(east, 0.48, 1.32, 1.72, fx - 0.24, 0.66, 0, matMarble, true, true);
+ 1279      // Dark firebox recess (static!)
+ 1280      addBox(east, 0.26, 0.86, 1.04, fx - 0.36, 0.43, 0, matDarkMarble, false, true);
+ 1281      // Static warm glowing logs & embers (Rule 4: zero animation)
+ 1282      const emberMat = new THREE.MeshStandardMaterial({
+ 1283        color: 0xff5a1f, emissive: 0xff4500, emissiveIntensity: 1.8, roughness: 0.8
+ 1284      });
+ 1285      addBox(east, 0.18, 0.08, 0.62, fx - 0.35, 0.05, 0, emberMat, false, false);
+ 1286      for (let i = -1; i <= 1; i++) {
+ 1287        const log = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.06, 0.56, 10), matDarkWalnut);
+ 1288        log.rotation.x = Math.PI / 2 + i * 0.15;
+ 1289        log.rotation.z = i * 0.18;
+ 1290        log.position.set(fx - 0.34, 0.14 + Math.abs(i) * 0.02, i * 0.07);
+ 1291        east.add(log);
+ 1292      }
+ 1293      // Mantel shelf (deep enough to hold clock, candlesticks & trophy in front of chimney breast!)
+ 1294      addBox(east, 0.64, 0.09, 1.94, fx - 0.32, 1.35, 0, matWalnut, true, true);
+ 1295      // Chimney breast up to ceiling (x = fx - 0.36 .. fx)
+ 1296      addBox(east, 0.36, ROOM_H - 1.38, 1.56, fx - 0.18, 1.38 + (ROOM_H - 1.38) / 2, 0, matWall, false, true);
+ 1297  
+ 1298      // Brass Mantel Clock (proudly seated in front of chimney breast at fx - 0.46)
+ 1299      const clock = new THREE.Group();
+ 1300      clock.position.set(fx - 0.46, 1.40, 0);
+ 1301      addBox(clock, 0.14, 0.28, 0.24, 0, 0.14, 0, matDarkWalnut, true, true);
+ 1302      const dome = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 0.14, 20, 1, false, 0, Math.PI), matDarkWalnut);
+ 1303      dome.rotation.z = Math.PI / 2;
+ 1304      dome.position.set(0, 0.28, 0);
+ 1305      clock.add(dome);
+ 1306      const face = new THREE.Mesh(new THREE.CircleGeometry(0.09, 24), new THREE.MeshStandardMaterial({ map: makeClockFaceTexture(), roughness: 0.35 }));
+ 1307      face.position.set(-0.073, 0.21, 0);
+ 1308      face.rotation.y = -Math.PI / 2;
+ 1309      clock.add(face);
+ 1310      const bezel = new THREE.Mesh(new THREE.TorusGeometry(0.092, 0.008, 10, 24), matBrass);
+ 1311      bezel.position.set(-0.072, 0.21, 0);
+ 1312      bezel.rotation.y = Math.PI / 2;
+ 1313      clock.add(bezel);
+ 1314      east.add(clock);
+ 1315  
+ 1316      // Golden Trophy Cup & Brass Candlesticks on mantel (rich gold visual distractors, NOT keys!)
+ 1317      [-0.72, 0.72].forEach(cz => {
+ 1318        const stick = new THREE.Group();
+ 1319        stick.position.set(fx - 0.48, 1.40, cz);
+ 1320        const b = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.055, 0.03, 16), matBrass);
+ 1321        b.position.y = 0.015;
+ 1322        stick.add(b);
+ 1323        const s = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.018, 0.22, 14), matBrass);
+ 1324        s.position.y = 0.14;
+ 1325        stick.add(s);
+ 1326        const candle = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.016, 0.14, 12), matParchment);
+ 1327        candle.position.y = 0.32;
+ 1328        stick.add(candle);
+ 1329        east.add(stick);
+ 1330      });
+ 1331      // Trophy cup at z = -0.38
+ 1332      const cup = new THREE.Group();
+ 1333      cup.position.set(fx - 0.48, 1.40, -0.38);
+ 1334      const cFoot = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.05, 0.06, 16), matBrass);
+ 1335      cFoot.position.y = 0.03;
+ 1336      cup.add(cFoot);
+ 1337      const cBowl = new THREE.Mesh(new THREE.CylinderGeometry(0.068, 0.032, 0.13, 18), matBrass);
+ 1338      cBowl.position.y = 0.125;
+ 1339      cup.add(cBowl);
+ 1340      east.add(cup);
+ 1341  
+ 1342      // Gilded Landscape Painting above the fireplace
+ 1343      const pFrame = new THREE.Group();
+ 1344      pFrame.position.set(fx - 0.39, 2.48, 0);
+ 1345      addBox(pFrame, 0.06, 0.94, 1.30, 0, 0, 0, matBrass, true, true);
+ 1346      const canvasMesh = new THREE.Mesh(
+ 1347        new THREE.PlaneGeometry(1.16, 0.80),
+ 1348        new THREE.MeshStandardMaterial({ map: makeLandscapePaintingTexture(), roughness: 0.6 })
+ 1349      );
+ 1350      canvasMesh.position.set(-0.033, 0, 0);
+ 1351      canvasMesh.rotation.y = -Math.PI / 2;
+ 1352      pFrame.add(canvasMesh);
+ 1353      east.add(pFrame);
+ 1354  
+ 1355      // Two tall Walnut Bookcases flanking the fireplace (z = -1.78 and z = +1.78)
+ 1356      const rngBooks = createRng(8080);
+ 1357      const bookPalette = [0x6e2020, 0x1d3b4d, 0x264830, 0x734b20, 0x4b2644, 0x2d2a26, 0x9b7228];
+ 1358      [-1.78, 1.78].forEach(bz => {
+ 1359        const bc = new THREE.Group();
+ 1360        bc.position.set(fx - 0.22, 0, bz);
+ 1361        addBox(bc, 0.42, 2.68, 1.12, 0, 1.34, 0, matDarkWalnut, true, true);
+ 1362        // Carve shelf niches by placing front shelves & books protruding cleanly
+ 1363        for (let row = 0; row < 5; row++) {
+ 1364          const sy = 0.26 + row * 0.48;
+ 1365          addBox(bc, 0.44, 0.035, 1.06, -0.02, sy, 0, matWalnut, true, true);
+ 1366          let curZ = -0.46;
+ 1367          while (curZ < 0.42) {
+ 1368            const bw = 0.032 + rngBooks() * 0.036;
+ 1369            if (curZ + bw > 0.46) break;
+ 1370            const bh = 0.24 + rngBooks() * 0.14;
+ 1371            const bd = 0.22 + rngBooks() * 0.06;
+ 1372            const col = bookPalette[Math.floor(rngBooks() * bookPalette.length)];
+ 1373            const bMat = new THREE.MeshStandardMaterial({ color: col, roughness: 0.75 });
+ 1374            addBox(bc, bd, bh, bw - 0.004, -0.10, sy + 0.018 + bh / 2, curZ + bw / 2, bMat, false, true);
+ 1375            if (rngBooks() > 0.65) {
+ 1376              // Gold spine band
+ 1377              addBox(bc, 0.006, 0.014, bw - 0.006, -0.10 - bd / 2 - 0.002, sy + 0.018 + bh * 0.72, curZ + bw / 2, matBrass, false, false);
+ 1378            }
+ 1379            curZ += bw + 0.004;
+ 1380          }
+ 1381        }
+ 1382        // Decorative brass globe on top of the south bookcase
+ 1383        if (bz > 0) {
+ 1384          const gStand = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.09, 0.06, 16), matBrass);
+ 1385          gStand.position.set(-0.04, 2.71, 0);
+ 1386          bc.add(gStand);
+ 1387          const gArc = new THREE.Mesh(new THREE.TorusGeometry(0.18, 0.012, 10, 24, Math.PI), matBrass);
+ 1388          gArc.position.set(-0.04, 2.91, 0);
+ 1389          gArc.rotation.z = -Math.PI / 2;
+ 1390          bc.add(gArc);
+ 1391          const globe = new THREE.Mesh(
+ 1392            new THREE.SphereGeometry(0.15, 20, 16),
+ 1393            new THREE.MeshStandardMaterial({ color: 0xc2a878, roughness: 0.55 })
+ 1394          );
+ 1395          globe.position.set(-0.04, 2.91, 0);
+ 1396          bc.add(globe);
+ 1397        }
+ 1398        east.add(bc);
+ 1399      });
+ 1400    }
+ 1401    buildEastWall();
+ 1402  
+ 1403    // --- F. South Wall: Entry Door, Tall Sunlit Window with Velvet Curtains, Grandfather Clock ---
+ 1404    function buildSouthWall() {
+ 1405      const south = new THREE.Group();
+ 1406      scene.add(south);
+ 1407      const sz = HALF_D;
+ 1408  
+ 1409      // Paneled Entry Door (static, closed) on SW-ish side (x = -1.65)
+ 1410      addBox(south, 1.06, 2.38, 0.09, -1.65, 1.19, sz - 0.04, matDarkWalnut, false, true);
+ 1411      addBox(south, 0.94, 2.28, 0.06, -1.65, 1.14, sz - 0.05, matWalnut, false, true);
+ 1412      // Brass doorknob
+ 1413      const knob = new THREE.Mesh(new THREE.SphereGeometry(0.036, 14, 14), matBrass);
+ 1414      knob.position.set(-1.26, 1.02, sz - 0.11);
+ 1415      south.add(knob);
+ 1416  
+ 1417      // Tall Sunlit Window (x = +0.45) with warm static frosted daylight + curtains + brass curtain rod
+ 1418      const winMat = new THREE.MeshStandardMaterial({
+ 1419        color: 0xfff5db, emissive: 0xffdf9e, emissiveIntensity: 0.95, roughness: 0.35
+ 1420      });
+ 1421      addBox(south, 1.50, 2.20, 0.04, 0.45, 2.15, sz - 0.02, winMat, false, false);
+ 1422      // Mullions
+ 1423      addBox(south, 1.56, 0.07, 0.08, 0.45, 3.25, sz - 0.05, matDarkWalnut, false, true);
+ 1424      addBox(south, 1.56, 0.07, 0.08, 0.45, 1.05, sz - 0.05, matDarkWalnut, false, true);
+ 1425      addBox(south, 0.05, 2.20, 0.07, 0.45, 2.15, sz - 0.05, matDarkWalnut, false, true);
+ 1426      addBox(south, 1.50, 0.05, 0.07, 0.45, 2.15, sz - 0.05, matDarkWalnut, false, true);
+ 1427      // Brass curtain rod + spherical finials
+ 1428      const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.016, 2.16, 12), matBrass);
+ 1429      rod.rotation.z = Math.PI / 2;
+ 1430      rod.position.set(0.45, 3.38, sz - 0.14);
+ 1431      south.add(rod);
+ 1432      [-0.66, 1.56].forEach(cx => {
+ 1433        const fin = new THREE.Mesh(new THREE.SphereGeometry(0.038, 12, 12), matBrass);
+ 1434        fin.position.set(cx, 3.38, sz - 0.14);
+ 1435        south.add(fin);
+ 1436        // Heavy velvet curtain drapes
+ 1437        addBox(south, 0.36, 3.22, 0.14, cx + (cx < 0.45 ? 0.18 : -0.18), 1.75, sz - 0.14, matCurtain, true, true);
+ 1438      });
+ 1439  
+ 1440      // Grandfather Clock in SE corner (x = +2.35, z = +2.45)
+ 1441      const gf = new THREE.Group();
+ 1442      gf.position.set(2.35, 0, sz - 0.36);
+ 1443      gf.rotation.y = Math.PI - 0.35;
+ 1444      addBox(gf, 0.56, 0.58, 0.40, 0, 0.29, 0, matDarkWalnut, true, true);
+ 1445      addBox(gf, 0.44, 1.25, 0.34, 0, 1.20, 0, matWalnut, true, true);
+ 1446      addBox(gf, 0.54, 0.54, 0.38, 0, 2.08, 0, matDarkWalnut, true, true);
+ 1447      // Static brass pendulum visible in front niche
+ 1448      const pendRod = new THREE.Mesh(new THREE.CylinderGeometry(0.007, 0.007, 0.72, 8), matBrass);
+ 1449      pendRod.position.set(0, 1.28, 0.18);
+ 1450      gf.add(pendRod);
+ 1451      const pendBob = new THREE.Mesh(new THREE.CylinderGeometry(0.068, 0.068, 0.018, 20), matBrass);
+ 1452      pendBob.rotation.x = Math.PI / 2;
+ 1453      pendBob.position.set(0, 0.94, 0.18);
+ 1454      gf.add(pendBob);
+ 1455      // Clock dial
+ 1456      const gfDial = new THREE.Mesh(
+ 1457        new THREE.CircleGeometry(0.15, 24),
+ 1458        new THREE.MeshStandardMaterial({ map: makeClockFaceTexture(), roughness: 0.35 })
+ 1459      );
+ 1460      gfDial.position.set(0, 2.08, 0.195);
+ 1461      gf.add(gfDial);
+ 1462      const gfRim = new THREE.Mesh(new THREE.TorusGeometry(0.155, 0.012, 10, 24), matBrass);
+ 1463      gfRim.position.set(0, 2.08, 0.195);
+ 1464      gf.add(gfRim);
+ 1465      south.add(gf);
+ 1466    }
+ 1467    buildSouthWall();
+ 1468  
+ 1469    // --- G. Center Seating Area: Leather Sofa, Coffee Table, Brass Tray & Reading Chair ---
+ 1470    function buildSeatingArea() {
+ 1471      // Leather Sofa (positioned cleanly so sightlines to Mosaic and Postmaster Cabinet stay wide open!)
+ 1472      const sofa = new THREE.Group();
+ 1473      sofa.position.set(0.35, 0, 1.60);
+ 1474      sofa.rotation.y = Math.PI;
+ 1475      scene.add(sofa);
+ 1476      addBox(sofa, 1.88, 0.36, 0.82, 0, 0.24, 0, matLeather, true, true);
+ 1477      addBox(sofa, 1.88, 0.52, 0.22, 0, 0.64, -0.30, matLeather, true, true);
+ 1478      addBox(sofa, 0.22, 0.34, 0.82, -0.84, 0.52, 0, matLeather, true, true);
+ 1479      addBox(sofa, 0.22, 0.34, 0.82, 0.84, 0.52, 0, matLeather, true, true);
+ 1480      // Feet
+ 1481      [[-0.84, -0.32], [0.84, -0.32], [-0.84, 0.32], [0.84, 0.32]].forEach(([lx, lz]) => {
+ 1482        addBox(sofa, 0.07, 0.08, 0.07, lx, 0.04, lz, matDarkWalnut, true, true);
+ 1483      });
+ 1484  
+ 1485      // Coffee Table
+ 1486      const ct = new THREE.Group();
+ 1487      ct.position.set(0.35, 0, 0.38);
+ 1488      scene.add(ct);
+ 1489      addBox(ct, 1.18, 0.05, 0.66, 0, 0.44, 0, matWalnut, true, true);
+ 1490      addBox(ct, 1.06, 0.03, 0.54, 0, 0.16, 0, matDarkWalnut, true, true);
+ 1491      [[-0.52, -0.26], [0.52, -0.26], [-0.52, 0.26], [0.52, 0.26]].forEach(([lx, lz]) => {
+ 1492        addBox(ct, 0.055, 0.44, 0.055, lx, 0.22, lz, matDarkWalnut, true, true);
+ 1493      });
+ 1494      // Brass serving tray & ceramic teacup on coffee table
+ 1495      const tray = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.16, 0.018, 24), matBrass);
+ 1496      tray.position.set(-0.20, 0.474, 0.02);
+ 1497      ct.add(tray);
+ 1498      const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.032, 0.068, 16), matParchment);
+ 1499      cup.position.set(-0.22, 0.515, 0.01);
+ 1500      ct.add(cup);
+ 1501      // Open book on coffee table
+ 1502      addBox(ct, 0.28, 0.022, 0.20, 0.26, 0.476, -0.04, matParchment, true, true);
+ 1503  
+ 1504      // Green Velvet Reading Armchair facing fireplace (x = 1.65, z = 0.25)
+ 1505      const arm = new THREE.Group();
+ 1506      arm.position.set(1.68, 0, -0.78);
+ 1507      arm.rotation.y = -0.85;
+ 1508      scene.add(arm);
+ 1509      addBox(arm, 0.80, 0.34, 0.78, 0, 0.24, 0, matVelvetGreen, true, true);
+ 1510      addBox(arm, 0.80, 0.56, 0.20, 0, 0.66, -0.29, matVelvetGreen, true, true);
+ 1511      addBox(arm, 0.16, 0.32, 0.76, -0.34, 0.50, 0, matVelvetGreen, true, true);
+ 1512      addBox(arm, 0.16, 0.32, 0.76, 0.34, 0.50, 0, matVelvetGreen, true, true);
+ 1513      [[-0.34, -0.32], [0.34, -0.32], [-0.34, 0.32], [0.34, 0.32]].forEach(([lx, lz]) => {
+ 1514        addBox(arm, 0.06, 0.08, 0.06, lx, 0.04, lz, matDarkWalnut, true, true);
+ 1515      });
+ 1516    }
+ 1517    buildSeatingArea();
+ 1518  
+ 1519    // --- H. Central Ornate Brass Chandelier (Ceiling y = 4.10) ---
+ 1520    function buildChandelier() {
+ 1521      const ch = new THREE.Group();
+ 1522      ch.position.set(0.0, ROOM_H, 0.0);
+ 1523      scene.add(ch);
+ 1524      const canopy = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.10, 0.06, 18), matBrass);
+ 1525      canopy.position.y = -0.03;
+ 1526      ch.add(canopy);
+ 1527      const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.62, 12), matBrass);
+ 1528      rod.position.y = -0.34;
+ 1529      ch.add(rod);
+ 1530      const hub = new THREE.Mesh(new THREE.SphereGeometry(0.085, 18, 16), matBrass);
+ 1531      hub.position.y = -0.68;
+ 1532      ch.add(hub);
+ 1533      const ring = new THREE.Mesh(new THREE.TorusGeometry(0.46, 0.016, 12, 32), matBrass);
+ 1534      ring.rotation.x = Math.PI / 2;
+ 1535      ring.position.y = -0.68;
+ 1536      ch.add(ring);
+ 1537      for (let i = 0; i < 6; i++) {
+ 1538        const a = (i / 6) * Math.PI * 2;
+ 1539        const spoke = new THREE.Mesh(new THREE.CylinderGeometry(0.01, 0.01, 0.46, 8), matBrass);
+ 1540        spoke.rotation.z = Math.PI / 2;
+ 1541        spoke.rotation.y = -a;
+ 1542        spoke.position.set(Math.cos(a) * 0.23, -0.68, Math.sin(a) * 0.23);
+ 1543        ch.add(spoke);
+ 1544        const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.052, 14, 14), matLampGlow);
+ 1545        bulb.position.set(Math.cos(a) * 0.46, -0.58, Math.sin(a) * 0.46);
+ 1546        ch.add(bulb);
+ 1547      }
+ 1548    }
+ 1549    buildChandelier();
+ 1550  
+ 1551    // =========================================================================
+ 1552    // 11. STATIC WARM LIGHTING (Rule 4: completely fixed, no time changes)
+ 1553    // =========================================================================
+ 1554    const hemi = new THREE.HemisphereLight(0xfff1d6, 0x3b2c20, 0.85);
+ 1555    scene.add(hemi);
+ 1556  
+ 1557    // Main overhead warm chandelier light
+ 1558    const mainLight = new THREE.PointLight(0xffe6b8, 1.8, 14, 1.2);
+ 1559    mainLight.position.set(0.0, 3.35, 0.0);
+ 1560    mainLight.castShadow = true;
+ 1561    mainLight.shadow.mapSize.set(1024, 1024);
+ 1562    mainLight.shadow.bias = -0.0012;
+ 1563    scene.add(mainLight);
+ 1564  
+ 1565    // Dedicated warm fill light illuminating the Postmaster's Cabinet & inside Bin A5!
+ 1566    const cabLight = new THREE.PointLight(0xffebc2, 1.45, 7.0, 1.2);
+ 1567    cabLight.position.set(-2.05, 3.55, -0.55);
+ 1568    scene.add(cabLight);
+ 1569  
+ 1570    // Fireplace warm glow
+ 1571    const fireLight = new THREE.PointLight(0xff8a3c, 1.15, 6.0, 1.4);
+ 1572    fireLight.position.set(2.55, 0.75, 0.0);
+ 1573    scene.add(fireLight);
+ 1574  
+ 1575    // Soft daylight fill from south window
+ 1576    const winLight = new THREE.PointLight(0xfff3d8, 0.95, 8.0, 1.3);
+ 1577    winLight.position.set(0.45, 2.35, 2.15);
+ 1578    scene.add(winLight);
+ 1579  
+ 1580    // =========================================================================
+ 1581    // 12. CUSTOM CAMERA CONTROLS (Rule 3: Left=Orbit, Wheel=Zoom, Right=Pan;
+ 1582    //     NO keyboard, NO buttons, NO menus; Camera ALWAYS stays inside room!)
+ 1583    // =========================================================================
+ 1584    const target = INIT_TARGET.clone();
+ 1585    const offsetInit = INIT_CAM_POS.clone().sub(INIT_TARGET);
+ 1586    const spherical = new THREE.Spherical().setFromVector3(offsetInit);
+ 1587  
+ 1588    const MIN_RADIUS = 0.22;
+ 1589    const MAX_RADIUS = 6.20;
+ 1590    const MIN_PHI = 0.08;
+ 1591    const MAX_PHI = Math.PI - 0.08;
+ 1592  
+ 1593    const camPos = new THREE.Vector3();
+ 1594    const tmpRight = new THREE.Vector3();
+ 1595    const tmpUp = new THREE.Vector3();
+ 1596    const tmpDir = new THREE.Vector3();
+ 1597    let needsRender = true;
+ 1598    let found = false;
+ 1599  
+ 1600    function clampTarget() {
+ 1601      target.x = Math.max(-HALF_W + 0.10, Math.min(HALF_W - 0.10, target.x));
+ 1602      target.y = Math.max(0.12, Math.min(ROOM_H - 0.14, target.y));
+ 1603      target.z = Math.max(-HALF_D + 0.10, Math.min(HALF_D - 0.10, target.z));
+ 1604    }
+ 1605  
+ 1606    function updateCameraFromSpherical() {
+ 1607      clampTarget();
+ 1608      spherical.phi = Math.max(MIN_PHI, Math.min(MAX_PHI, spherical.phi));
+ 1609      spherical.radius = Math.max(MIN_RADIUS, Math.min(MAX_RADIUS, spherical.radius));
+ 1610  
+ 1611      // Compute unit direction from target to camera
+ 1612      const desiredOffset = new THREE.Vector3().setFromSpherical(spherical);
+ 1613      const len = desiredOffset.length();
+ 1614      tmpDir.copy(desiredOffset).divideScalar(len);
+ 1615  
+ 1616      // Ray-box clamp distance so camera never exits the room walls/floor/ceiling
+ 1617      const minX = -HALF_W + CAM_MARGIN_XZ;
+ 1618      const maxX =  HALF_W - CAM_MARGIN_XZ;
+ 1619      const minY =  CAM_MIN_Y;
+ 1620      const maxY =  CAM_MAX_Y;
+ 1621      const minZ = -HALF_D + CAM_MARGIN_XZ;
+ 1622      const maxZ =  HALF_D - CAM_MARGIN_XZ;
+ 1623  
+ 1624      let maxAllowedDist = len;
+ 1625      function limitAxis(origin, dir, lo, hi) {
+ 1626        if (dir > 1e-6) {
+ 1627          const t = (hi - origin) / dir;
+ 1628          if (t < maxAllowedDist) maxAllowedDist = t;
+ 1629        } else if (dir < -1e-6) {
+ 1630          const t = (lo - origin) / dir;
+ 1631          if (t < maxAllowedDist) maxAllowedDist = t;
+ 1632        }
+ 1633      }
+ 1634      limitAxis(target.x, tmpDir.x, minX, maxX);
+ 1635      limitAxis(target.y, tmpDir.y, minY, maxY);
+ 1636      limitAxis(target.z, tmpDir.z, minZ, maxZ);
+ 1637  
+ 1638      maxAllowedDist = Math.max(0.08, maxAllowedDist);
+ 1639      camPos.copy(target).addScaledVector(tmpDir, maxAllowedDist);
+ 1640  
+ 1641      // Final hard clamp (belt-and-suspenders guarantee camera stays strictly inside room)
+ 1642      camPos.x = Math.max(minX, Math.min(maxX, camPos.x));
+ 1643      camPos.y = Math.max(minY, Math.min(maxY, camPos.y));
+ 1644      camPos.z = Math.max(minZ, Math.min(maxZ, camPos.z));
+ 1645  
+ 1646      camera.position.copy(camPos);
+ 1647      camera.lookAt(target);
+ 1648      camera.updateMatrixWorld();
+ 1649      needsRender = true;
+ 1650    }
+ 1651  
+ 1652    updateCameraFromSpherical();
+ 1653  
+ 1654    // =========================================================================
+ 1655    // 13. EVENT LOGGING (Rule 9: clicks + pose <= 5Hz while changing -> POST /log)
+ 1656    // =========================================================================
+ 1657    const pendingEvents = [];
+ 1658    let wrongClicks = 0;
+ 1659    let lastPoseLogMs = -1000;
+ 1660    let lastLoggedPos = [Infinity, Infinity, Infinity];
+ 1661    let lastLoggedTgt = [Infinity, Infinity, Infinity];
+ 1662  
+ 1663    function round4(v) {
+ 1664      return Math.round(v * 10000) / 10000;
+ 1665    }
+ 1666  
+ 1667    function currentPoseArrays() {
+ 1668      return {
+ 1669        position: [round4(camera.position.x), round4(camera.position.y), round4(camera.position.z)],
+ 1670        target: [round4(target.x), round4(target.y), round4(target.z)]
+ 1671      };
+ 1672    }
+ 1673  
+ 1674    function maybeLogPose(nowMs) {
+ 1675      if (nowMs - lastPoseLogMs < 200) return; // At most 5 times per second
+ 1676      const p = currentPoseArrays();
+ 1677      const changed =
+ 1678        Math.abs(p.position[0] - lastLoggedPos[0]) > 1e-4 ||
+ 1679        Math.abs(p.position[1] - lastLoggedPos[1]) > 1e-4 ||
+ 1680        Math.abs(p.position[2] - lastLoggedPos[2]) > 1e-4 ||
+ 1681        Math.abs(p.target[0] - lastLoggedTgt[0]) > 1e-4 ||
+ 1682        Math.abs(p.target[1] - lastLoggedTgt[1]) > 1e-4 ||
+ 1683        Math.abs(p.target[2] - lastLoggedTgt[2]) > 1e-4;
+ 1684      if (!changed) return;
+ 1685  
+ 1686      lastPoseLogMs = nowMs;
+ 1687      lastLoggedPos = p.position;
+ 1688      lastLoggedTgt = p.target;
+ 1689      pendingEvents.push({
+ 1690        type: 'pose',
+ 1691        time: round4((nowMs - loadTimeMs) / 1000),
+ 1692        position: p.position,
+ 1693        target: p.target
+ 1694      });
+ 1695    }
+ 1696  
+ 1697    function flushLogs() {
+ 1698      if (pendingEvents.length === 0) return;
+ 1699      const batch = pendingEvents.splice(0, pendingEvents.length);
+ 1700      try {
+ 1701        fetch('/log', {
+ 1702          method: 'POST',
+ 1703          headers: { 'Content-Type': 'application/json' },
+ 1704          body: JSON.stringify({ events: batch })
+ 1705        }).catch(function () {});
+ 1706      } catch (e) {
+ 1707        // Ignore any failure (Rule 9)
+ 1708      }
+ 1709    }
+ 1710  
+ 1711    setInterval(flushLogs, 2000);
+ 1712  
+ 1713    // =========================================================================
+ 1714    // 14. POINTER HANDLERS (Orbit, Pan, Zoom + Exact Click Raycast Rule 7)
+ 1715    // =========================================================================
+ 1716    const domEl = renderer.domElement;
+ 1717    domEl.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+ 1718  
+ 1719    let dragMode = 0; // 0=none, 1=orbit(left), 2=pan(right)
+ 1720    let activePointerId = null;
+ 1721    let lastX = 0;
+ 1722    let lastY = 0;
+ 1723  
+ 1724    let clickDownX = 0;
+ 1725    let clickDownY = 0;
+ 1726    let clickDownTime = 0;
+ 1727    let clickCandidate = false;
+ 1728  
+ 1729    const raycaster = new THREE.Raycaster();
+ 1730    const pointerNdc = new THREE.Vector2();
+ 1731  
+ 1732    // Pre-collect all visible meshes in the scene for exact occlusion-aware raycasting
+ 1733    const pickableMeshes = [];
+ 1734    scene.traverse(function (obj) {
+ 1735      if (obj.isMesh) pickableMeshes.push(obj);
+ 1736    });
+ 1737  
+ 1738    function showFoundOverlay(elapsedSec) {
+ 1739      const overlay = document.getElementById('found-overlay');
+ 1740      const timeEl = document.getElementById('found-time');
+ 1741      const clicksEl = document.getElementById('found-wrong-clicks');
+ 1742      timeEl.textContent = elapsedSec.toFixed(2) + ' seconds';
+ 1743      clicksEl.textContent = String(wrongClicks);
+ 1744      overlay.style.display = 'flex';
+ 1745    }
+ 1746  
+ 1747    domEl.addEventListener('pointerdown', function (e) {
+ 1748      if (found) return;
+ 1749      if (e.button === 0) {
+ 1750        dragMode = 1;
+ 1751        activePointerId = e.pointerId;
+ 1752        lastX = e.clientX;
+ 1753        lastY = e.clientY;
+ 1754        clickDownX = e.clientX;
+ 1755        clickDownY = e.clientY;
+ 1756        clickDownTime = performance.now();
+ 1757        clickCandidate = true;
+ 1758        try { domEl.setPointerCapture(e.pointerId); } catch (_) {}
+ 1759      } else if (e.button === 2) {
+ 1760        dragMode = 2;
+ 1761        activePointerId = e.pointerId;
+ 1762        lastX = e.clientX;
+ 1763        lastY = e.clientY;
+ 1764        clickCandidate = false;
+ 1765        try { domEl.setPointerCapture(e.pointerId); } catch (_) {}
+ 1766      }
+ 1767    });
+ 1768  
+ 1769    domEl.addEventListener('pointermove', function (e) {
+ 1770      if (found) return;
+ 1771      if (dragMode === 0 || e.pointerId !== activePointerId) return;
+ 1772  
+ 1773      const dx = e.clientX - lastX;
+ 1774      const dy = e.clientY - lastY;
+ 1775      lastX = e.clientX;
+ 1776      lastY = e.clientY;
+ 1777  
+ 1778      if (clickCandidate && Math.hypot(e.clientX - clickDownX, e.clientY - clickDownY) > 5) {
+ 1779        clickCandidate = false;
+ 1780      }
+ 1781  
+ 1782      if (dragMode === 1) {
+ 1783        // Orbit
+ 1784        const rotSpeed = 0.0052;
+ 1785        spherical.theta -= dx * rotSpeed;
+ 1786        spherical.phi   -= dy * rotSpeed;
+ 1787        updateCameraFromSpherical();
+ 1788        maybeLogPose(performance.now());
+ 1789      } else if (dragMode === 2) {
+ 1790        // Pan along camera right & up axes
+ 1791        const panScale = Math.max(spherical.radius, 1.35) * 0.00145;
+ 1792        tmpRight.setFromMatrixColumn(camera.matrixWorld, 0);
+ 1793        tmpUp.setFromMatrixColumn(camera.matrixWorld, 1);
+ 1794        target.addScaledVector(tmpRight, -dx * panScale);
+ 1795        target.addScaledVector(tmpUp, dy * panScale);
+ 1796        updateCameraFromSpherical();
+ 1797        maybeLogPose(performance.now());
+ 1798      }
+ 1799    });
+ 1800  
+ 1801    function finishPointer(e) {
+ 1802      if (e.pointerId !== activePointerId) return;
+ 1803      const wasLeft = (dragMode === 1);
+ 1804      dragMode = 0;
+ 1805      activePointerId = null;
+ 1806      try { domEl.releasePointerCapture(e.pointerId); } catch (_) {}
+ 1807  
+ 1808      if (found || !wasLeft || !clickCandidate) {
+ 1809        clickCandidate = false;
+ 1810        return;
+ 1811      }
+ 1812      clickCandidate = false;
+ 1813  
+ 1814      const nowMs = performance.now();
+ 1815      const dist = Math.hypot(e.clientX - clickDownX, e.clientY - clickDownY);
+ 1816      const dt = nowMs - clickDownTime;
+ 1817  
+ 1818      // Rule 7: Click is press & release within 5 px and 300 ms
+ 1819      if (dist <= 5 && dt <= 300) {
+ 1820        const rect = domEl.getBoundingClientRect();
+ 1821        pointerNdc.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+ 1822        pointerNdc.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+ 1823  
+ 1824        raycaster.setFromCamera(pointerNdc, camera);
+ 1825        const hits = raycaster.intersectObjects(pickableMeshes, false);
+ 1826        const isHit = (hits.length > 0 && hits[0].object === keyMesh);
+ 1827  
+ 1828        const elapsedSec = (nowMs - loadTimeMs) / 1000;
+ 1829        const pose = currentPoseArrays();
+ 1830        pendingEvents.push({
+ 1831          type: 'click',
+ 1832          time: round4(elapsedSec),
+ 1833          position: pose.position,
+ 1834          target: pose.target,
+ 1835          hit: isHit
+ 1836        });
+ 1837  
+ 1838        if (isHit) {
+ 1839          found = true;
+ 1840          showFoundOverlay(elapsedSec);
+ 1841          flushLogs();
+ 1842        } else {
+ 1843          wrongClicks++;
+ 1844          // Rule 7: Wrong clicks show nothing
+ 1845        }
+ 1846      }
+ 1847    }
+ 1848  
+ 1849    domEl.addEventListener('pointerup', finishPointer);
+ 1850    domEl.addEventListener('pointercancel', finishPointer);
+ 1851  
+ 1852    domEl.addEventListener('wheel', function (e) {
+ 1853      if (found) return;
+ 1854      e.preventDefault();
+ 1855      const delta = Math.max(-180, Math.min(180, e.deltaY));
+ 1856      const factor = Math.exp(delta * 0.0014);
+ 1857      const nextRadius = spherical.radius * factor;
+ 1858  
+ 1859      // Smooth dolly-through: when zooming in close (< 0.95m), gently advance target
+ 1860      // along the viewing direction so users can glide right up to any wall/cabinet!
+ 1861      if (delta < 0 && nextRadius < 0.95) {
+ 1862        const lookFwd = new THREE.Vector3();
+ 1863        camera.getWorldDirection(lookFwd);
+ 1864        const stepDist = Math.min(0.45, (0.95 - nextRadius) * 0.95 + Math.abs(delta) * 0.0018);
+ 1865        const prevTarget = target.clone();
+ 1866        target.addScaledVector(lookFwd, stepDist);
+ 1867        clampTarget();
+ 1868        const moved = target.distanceTo(prevTarget);
+ 1869        if (moved < stepDist * 0.35) {
+ 1870          // Target reached wall/cabinet bound -> allow shrinking radius down to MIN_RADIUS
+ 1871          spherical.radius = Math.max(MIN_RADIUS, nextRadius);
+ 1872        } else {
+ 1873          spherical.radius = Math.max(0.75, Math.min(spherical.radius, 0.95));
+ 1874        }
+ 1875      } else {
+ 1876        spherical.radius = Math.max(MIN_RADIUS, Math.min(MAX_RADIUS, nextRadius));
+ 1877      }
+ 1878  
+ 1879      updateCameraFromSpherical();
+ 1880      maybeLogPose(performance.now());
+ 1881    }, { passive: false });
+ 1882  
+ 1883    window.addEventListener('resize', function () {
+ 1884      camera.aspect = window.innerWidth / window.innerHeight;
+ 1885      camera.updateProjectionMatrix();
+ 1886      renderer.setSize(window.innerWidth, window.innerHeight);
+ 1887      needsRender = true;
+ 1888    });
+ 1889  
+ 1890    // =========================================================================
+ 1891    // 15. RENDER LOOP (Deterministic static scene; renders on demand + first frame)
+ 1892    // =========================================================================
+ 1893    function animate() {
+ 1894      requestAnimationFrame(animate);
+ 1895      if (needsRender) {
+ 1896        renderer.render(scene, camera);
+ 1897        needsRender = false;
+ 1898      }
+ 1899    }
+ 1900    // Log initial pose once at load and render immediately
+ 1901    maybeLogPose(performance.now());
+ 1902    renderer.render(scene, camera);
+ 1903    needsRender = false;
+ 1904    requestAnimationFrame(animate);
+ 1905  })();
+ 1906  
+ 1907    </script>
+ 1908  </body>
+ 1909  </html>
+ 1910
